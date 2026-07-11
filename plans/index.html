@@ -29,10 +29,9 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 .brand img{height:24px;display:block}
 .brand .subpill{display:block;margin-top:7px;background:#2a2317;color:var(--amberpill);font-family:var(--hc-fd);font-weight:600;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;border-radius:6px;padding:4px 0;text-align:center;width:100%}
 
-.toolbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;gap:6px;background:#000c;border:1px solid var(--hc-line);border-radius:999px;padding:5px;backdrop-filter:blur(8px)}
+.toolbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;gap:6px;background:#000c;border:1px solid var(--hc-line);border-radius:999px;padding:5px;backdrop-filter:blur(8px)}
 .toolbar button{font-family:var(--hc-fd);font-weight:600;font-size:13px;color:var(--hc-muted);background:none;border:0;padding:8px 18px;border-radius:999px;cursor:pointer;transition:all .2s var(--ease-out)}
 .toolbar button.active{color:#fff;background:var(--hc-grad)}
-.stage-tag{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-family:var(--hc-fd);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--hc-dim);z-index:90}
 .stage{display:none;min-height:100vh;padding:84px 40px 60px}
 .stage.show{display:block}
 
@@ -68,7 +67,7 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 #after .cycle button{font-family:var(--hc-fd);font-weight:600;font-size:14px;color:var(--hc-muted);background:none;border:0;padding:9px 22px;border-radius:999px;cursor:pointer}
 #after .cycle button.on{color:#fff;background:var(--hc-grad)}
 #after .save{font-size:11px;color:#37d67a;margin-left:6px}
-#after .cards{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+#after .cards{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:20px;align-items:stretch}
 #after .pc{background:var(--hc-surface);border:1.5px solid var(--hc-line);border-radius:var(--r-lg);padding:26px 24px;display:flex;flex-direction:column;position:relative;cursor:pointer;transition:border-color .2s,transform .2s var(--ease-out)}
 #after .pc:hover{transform:translateY(-3px)}
 #after .pc.chosen{border-color:var(--hc-red);box-shadow:0 0 0 1px var(--hc-red), 0 18px 50px rgba(210,8,32,.12);background:linear-gradient(180deg,#26101c 0%,var(--hc-surface) 60%)}
@@ -85,6 +84,8 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 #after .tick{color:var(--hc-red);font-weight:700}
 #after .pc .cta{margin-top:auto;padding:13px;font-size:14.5px;width:100%}
 #after .pc .cta.ghost{background:none;border:1px solid #3a3a3a}
+#after .pc .cta.solidlight{background:#fff;color:#111}
+#after .pc .cta.solidlight:hover{filter:brightness(.94)}
 #after .trust{max-width:1040px;margin:26px auto 0;display:flex;gap:26px;justify-content:center;flex-wrap:wrap;color:#cfcfcf;font-size:13.5px}
 #after .trust span b{color:#fff}
 #after .trust .k{color:#37d67a;font-weight:700;margin-right:6px}
@@ -115,7 +116,6 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 
 <!-- ================= BEFORE ================= -->
 <section id="before" class="stage show">
-  <div class="stage-tag">Current — hoichoi.tv/plans (replica)</div>
   <div class="head">
     <a class="backlink" href="../home/"><span class="back">&larr;</span><span class="title">Plans</span></a>
     <button class="login">Login</button>
@@ -151,12 +151,11 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 
 <!-- ================= AFTER ================= -->
 <section id="after" class="stage">
-  <div class="stage-tag">Redesign — earn the click, don’t wall it</div>
   <div class="head">
-    <a class="backlink" href="../home/?s=after"><span class="back">&larr;</span><span class="title">Start watching</span></a>
+    <a class="backlink" href="../home/?s=after"><span class="back">&larr;</span><span class="title">Choose your plan</span></a>
     <button class="login">Log in</button>
   </div>
-  <p class="subhead">Try it free. Pay monthly if you like it. Cancel in one tap, anytime — no calls, no email.</p>
+  <p class="subhead">Try it free. Pay only when a show hooks you.</p>
 
   <div class="cycle">
     <button id="cy-mo" class="on" onclick="setCycle('mo')">Monthly</button>
@@ -176,39 +175,23 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
         <li><span class="tick">&#10003;</span> <span>1 stream · mobile &amp; web</span></li>
         <li><span class="tick">&#10003;</span> <span>Upgrade anytime, keep your list</span></li>
       </ul>
-      <button class="cta ghost" onclick="toast('Free account created — start watching (demo)')">Start free</button>
+      <button class="cta solidlight" onclick="toast('Free account created — start watching (demo)')">Start free</button>
     </div>
 
-    <!-- MONTHLY -->
-    <div class="pc chosen" id="pc-mo" onclick="choose('mo')">
-      <span class="badge" id="badge-mo">Most popular</span>
-      <div class="pname">Premium Monthly</div>
-      <div class="ptag">Everything, ad-free. Low commitment — leave whenever.</div>
-      <div class="pprice">₹149<span style="font-size:15px;font-weight:600">/mo</span></div>
-      <span class="pper">First 7 days free</span>
-      <ul class="feats">
+    <!-- PREMIUM (Monthly/Annual toggle lives inside this one card) -->
+    <div class="pc chosen" id="pc-premium" onclick="choose('premium')">
+      <span class="badge quiet" id="badge-premium" style="display:none">Best value</span>
+      <div class="pname">Premium</div>
+      <div class="ptag" id="prem-tag">Everything, ad-free. Low commitment — leave whenever.</div>
+      <div class="pprice" id="prem-price">₹149<span style="font-size:15px;font-weight:600">/mo</span></div>
+      <span class="pper" id="prem-pill">Auto-renews after day 7 unless you cancel — free until then</span>
+      <ul class="feats" id="prem-feats">
         <li><span class="tick">&#10003;</span> <span><b>Ad-free</b> · all Originals &amp; movies</span></li>
         <li><span class="tick">&#10003;</span> <span>Full HD · 2 streams · 4 devices</span></li>
         <li><span class="tick">&#10003;</span> <span>Offline downloads</span></li>
         <li><span class="tick">&#10003;</span> <span><b>Cancel anytime in the app</b></span></li>
       </ul>
-      <button class="cta" onclick="toast('7-day free trial started (demo)')">Start 7-day free trial</button>
-    </div>
-
-    <!-- ANNUAL -->
-    <div class="pc" id="pc-yr" onclick="choose('yr')">
-      <span class="badge quiet" id="badge-yr">Best value</span>
-      <div class="pname">Premium Annual</div>
-      <div class="ptag">Same as monthly — the cheapest way to stay a year.</div>
-      <div class="pprice">₹999<span class="pold">₹1788</span></div>
-      <span class="pper">Just ₹83 / month</span>
-      <ul class="feats">
-        <li><span class="tick">&#10003;</span> <span>Everything in Premium</span></li>
-        <li><span class="tick">&#10003;</span> <span><b>2 months free</b> vs monthly</span></li>
-        <li><span class="tick">&#10003;</span> <span>Full HD · 4 devices</span></li>
-        <li><span class="tick">&#10003;</span> <span>Cancel anytime in the app</span></li>
-      </ul>
-      <button class="cta ghost" id="cta-yr" onclick="toast('Annual plan selected (demo)')">Choose annual</button>
+      <button class="cta" id="prem-cta" onclick="toast('7-day free trial started (demo)')">Start 7-day free trial</button>
     </div>
   </div>
 
@@ -218,6 +201,8 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
     <span><span class="k">&#10003;</span>No auto-charge surprises</span>
   </div>
   <div class="callout">Not sure? Start free — no card, no commitment. Upgrade the day a show hooks you.</div>
+  <a class="coupon">Apply coupon code</a>
+  <div class="terms">See our Terms of Use &amp; Privacy Policy</div>
 </section>
 
 <!-- what changed: per-state -->
@@ -231,23 +216,26 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 const DIFF_BEFORE = `
   <h4>Current /plans — what the audit found (verified live)</h4>
   <ul>
-    <li><b>Only two plans</b> — no monthly, no free/ad tier, no trial. The cheapest way to try hoichoi is ₹499 for a quarter, upfront.</li>
-    <li><b>Annual pre-selected</b> and pushed by the single CTA ("Continue With Annual Plan") — the largest commitment is the default ask.</li>
-    <li><b>No per-month framing</b> — annual is actually ₹83/mo, the market’s best deal, and the page never says it.</li>
-    <li><b>No cancellation reassurance</b> — 2026 reviews repeatedly report no self-serve cancel and post-cancel charges.</li>
-    <li><b>Next step is a phone-OTP login</b> — the exact step reviews say fails, worst for international users.</li>
-    <li><b>No value proposition</b> — a guest lands here mid-desire (from Watch) and gets a price sheet, not a reason.</li>
+    <li><b>Only two plans, both paid</b> — no monthly option, no free option with ads, no trial. The cheapest way to try hoichoi is ₹499 for three months, paid all at once.</li>
+    <li><b>The most expensive plan is already picked for you</b> — Annual is selected by default, and the only button on the page says "Continue With Annual Plan."</li>
+    <li><b>No monthly price shown anywhere</b> — the annual plan actually works out to ₹83 a month, one of the best deals around, but the page never says so.</li>
+    <li><b>Nothing reassures you about cancelling</b> — 2026 reviews repeatedly say people can't cancel on their own and get charged again even after they do cancel.</li>
+    <li><b>The next step is logging in with a phone number and a text-message code</b> — reviews say this exact step fails often, especially for people outside India.</li>
+    <li><b>Nothing explains why you should sign up</b> — a visitor who just clicked Watch lands here and sees only a list of prices, with no reason given to pay.</li>
   </ul>`;
 const DIFF_AFTER = `
   <h4>Redesigned /plans — what changed &amp; why</h4>
   <ul>
-    <li><b>Free, ad-supported entry</b> — surfaces the free catalogue hoichoi already runs on /free. No card, instant start.</li>
-    <li><b>Monthly at ₹149</b> — parity with the market’s anchor entry price; kills the quarter-upfront barrier.</li>
-    <li><b>Per-month framing everywhere</b> ("Just ₹83/month") — makes the existing annual price finally look like the best deal it is.</li>
-    <li><b>Trial with guardrails</b> — 7 days behind a UPI mandate with a pre-bill reminder; the industry’s trial-abuse lesson is built in, not ignored.</li>
-    <li><b>Cancel-anytime said out loud</b> (3×) + "we email you before any renewal" — directly answers the #1 review complaint.</li>
-    <li><b>Interactive selection</b> — Monthly/Annual toggle and clickable cards; the ask follows the user’s choice instead of defaulting to the biggest plan.</li>
-    <li><b>Illustrative data note:</b> plan names/features are proposals; pricing of current plans is real (₹499/₹999, live).</li>
+    <li><b>A free option, supported by ads</b> — this shows the same free shows hoichoi already offers on its free-episodes page. No card needed, start right away, with its own clear button — this is the option the whole strategy depends on.</li>
+    <li><b>A monthly option at ₹149</b> — this matches what people expect to pay to start with other streaming apps, so nobody has to pay for three months upfront just to try it.</li>
+    <li><b>A line explaining why you should sign up, at the top and bottom of the page</b> — Current gives a guest nothing but a list of prices. The redesign opens with "Try it free. Pay only when a show hooks you." and closes with a reassurance line for anyone still unsure, directly fixing the "no reason to sign up" problem found on the live page.</li>
+    <li><b>The page title says what the page does</b> — Current calls this "Plans"; the redesign calls it "Choose your plan," so the title matches the two-card comparison a guest actually lands on.</li>
+    <li><b>A comparison table becomes two standalone cards</b> — Current lists Annual and Quarterly as columns in one feature-comparison grid, with a single "Continue With Annual Plan" button below that never changes no matter which column you're looking at. The redesign gives Free and Premium their own self-contained cards, each with its own price, features, and button that updates with what you've picked.</li>
+    <li><b>The monthly price is always shown</b> — Current only ever shows "per year" or "per quarter," never a monthly number, which is exactly why its ₹83-a-month annual deal stays invisible. The redesign always shows a monthly price — ₹149 or ₹83, whichever billing period is selected.</li>
+    <li><b>No trial, no renewal information, at all</b> — that's Current. The redesign's button says exactly what happens ("Start 7-day free trial" for monthly, "Subscribe — ₹999/year" for annual), and the note underneath adds what Current never mentions: when it renews (auto-renews after day 7; charged today, renews in 12 months).</li>
+    <li><b>The free trial has limits, so it can't be gamed</b> — you set up automatic payment through UPI (India's bank-payment system) before the trial starts, and you get a reminder message before you're ever charged. Streaming services that skipped this ended up with people creating new accounts over and over just to keep getting free trials.</li>
+    <li><b>The page says "cancel anytime" three separate times</b>, and promises an email before every renewal — directly answering the complaint that came up most often in reviews.</li>
+    <li><b>A note on the numbers:</b> the plan names and features shown are proposals, not final. The ₹499 and ₹999 prices are hoichoi's real, current prices, taken from the live site.</li>
   </ul>`;
 
 let stage='before';
@@ -269,15 +257,37 @@ function toggleDiff(){
   updateDiff();
 }
 function choose(k){
-  ['free','mo','yr'].forEach(x=>document.getElementById('pc-'+x).classList.toggle('chosen', x===k));
+  ['free','premium'].forEach(x=>document.getElementById('pc-'+x).classList.toggle('chosen', x===k));
 }
 function setCycle(k){
   document.getElementById('cy-mo').classList.toggle('on', k==='mo');
   document.getElementById('cy-yr').classList.toggle('on', k==='yr');
-  choose(k==='mo' ? 'mo' : 'yr');
-  const bm=document.getElementById('badge-mo'), by=document.getElementById('badge-yr');
-  if(k==='yr'){ by.classList.remove('quiet'); by.textContent='Best value — ₹83/mo'; bm.classList.add('quiet'); bm.textContent='Flexible'; }
-  else { bm.classList.remove('quiet'); bm.textContent='Most popular'; by.classList.add('quiet'); by.textContent='Best value'; }
+  const badge=document.getElementById('badge-premium');
+  const tag=document.getElementById('prem-tag'), price=document.getElementById('prem-price');
+  const pill=document.getElementById('prem-pill'), cta=document.getElementById('prem-cta'), feats=document.getElementById('prem-feats');
+  if(k==='yr'){
+    badge.style.display='inline-block'; badge.textContent='Best value';
+    tag.textContent='Everything, ad-free. The cheapest way to stay a year.';
+    price.innerHTML='₹83<span style="font-size:15px;font-weight:600">/mo</span>';
+    pill.textContent='Charged today — renews in 12 months unless you cancel';
+    cta.textContent='Subscribe — ₹999/year';
+    cta.onclick=()=>toast('Annual plan started (demo)');
+    feats.innerHTML=`<li><span class="tick">&#10003;</span> <span>Everything in Premium</span></li>
+      <li><span class="tick">&#10003;</span> <span><b>2 months free</b> vs monthly</span></li>
+      <li><span class="tick">&#10003;</span> <span>Full HD · 4 devices</span></li>
+      <li><span class="tick">&#10003;</span> <span>Cancel anytime in the app</span></li>`;
+  } else {
+    badge.style.display='none';
+    tag.textContent='Everything, ad-free. Low commitment — leave whenever.';
+    price.innerHTML='₹149<span style="font-size:15px;font-weight:600">/mo</span>';
+    pill.textContent='Auto-renews after day 7 unless you cancel — free until then';
+    cta.textContent='Start 7-day free trial';
+    cta.onclick=()=>toast('7-day free trial started (demo)');
+    feats.innerHTML=`<li><span class="tick">&#10003;</span> <span><b>Ad-free</b> · all Originals &amp; movies</span></li>
+      <li><span class="tick">&#10003;</span> <span>Full HD · 2 streams · 4 devices</span></li>
+      <li><span class="tick">&#10003;</span> <span>Offline downloads</span></li>
+      <li><span class="tick">&#10003;</span> <span><b>Cancel anytime in the app</b></span></li>`;
+  }
 }
 let toastT;
 function toast(msg){
@@ -291,7 +301,7 @@ updateDiff();
   if(q.get('sel'))choose(q.get('sel'));
   if(q.get('cycle'))setCycle(q.get('cycle'));
   if(q.get('diff'))toggleDiff();
-  if(q.get('bare')){document.querySelector('.toolbar').style.display='none';document.querySelectorAll('.stage-tag').forEach(e=>e.style.display='none');}
+  if(q.get('bare')){document.querySelector('.toolbar').style.display='none';}
 })();
 </script>
 </body>
