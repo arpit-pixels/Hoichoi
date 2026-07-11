@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hoichoi /plans — Current vs Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hc-bg:#111111; --hc-surface:#1a1a1a; --hc-surface-2:#222; --hc-line:#2a2a2a;
+  --hc-text:#fff; --hc-muted:#a8a8a8; --hc-dim:#6f6f6f;
+  --hc-red:#d20820; --hc-magenta:#6d0550; --amberpill:#e7a94a;
+  --hc-grad:linear-gradient(270deg,#6d0550 0%,#d20820 100%);
+  --hc-plan-selected:linear-gradient(215deg,#d20820 0%,#7a0a2e 55%,#2a0a1a 100%);
+  --hc-fd:"Outfit",ui-sans-serif,system-ui,sans-serif;
+  --hc-fb:"Manrope",ui-sans-serif,system-ui,sans-serif;
+  --r:12px; --r-lg:16px; --ease-out:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--hc-bg);color:var(--hc-text);font-family:var(--hc-fb);-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
+.wordmark{font-family:var(--hc-fd);font-weight:700;color:var(--hc-red);font-size:24px;letter-spacing:-.02em}
+
+/* brand block — matches original: tight stack, left aligned, pill ~= wordmark width */
+.brand{position:fixed;top:22px;left:12px;z-index:40;width:106px}
+.brand img{height:24px;display:block}
+.brand .subpill{display:block;margin-top:7px;background:#2a2317;color:var(--amberpill);font-family:var(--hc-fd);font-weight:600;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;border-radius:6px;padding:4px 0;text-align:center;width:100%}
+
+.toolbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;gap:6px;background:#000c;border:1px solid var(--hc-line);border-radius:999px;padding:5px;backdrop-filter:blur(8px)}
+.toolbar button{font-family:var(--hc-fd);font-weight:600;font-size:13px;color:var(--hc-muted);background:none;border:0;padding:8px 18px;border-radius:999px;cursor:pointer;transition:all .2s var(--ease-out)}
+.toolbar button.active{color:#fff;background:var(--hc-grad)}
+.stage-tag{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-family:var(--hc-fd);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--hc-dim);z-index:90}
+.stage{display:none;min-height:100vh;padding:84px 40px 60px}
+.stage.show{display:block}
+
+.head{display:flex;align-items:center;justify-content:space-between;max-width:1000px;margin:0 auto 8px}
+.head .backlink{display:flex;align-items:center;gap:14px}
+.head .back{color:#fff;font-size:26px;cursor:pointer}
+.title{font-family:var(--hc-fd);font-weight:600;font-size:26px}
+.login{font-family:var(--hc-fd);font-weight:600;font-size:14px;border:1px solid #444;border-radius:10px;padding:9px 20px;color:#fff;background:none;cursor:pointer}
+.cta{font-family:var(--hc-fd);font-weight:600;color:#fff;border:0;border-radius:var(--r);background:var(--hc-grad);cursor:pointer;transition:filter .2s,transform .2s var(--ease-out)}
+.cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.coupon{display:block;text-align:center;color:var(--hc-muted);font-size:13px;text-decoration:underline;margin-top:22px}
+.terms{text-align:center;color:var(--hc-dim);font-size:12px;margin-top:10px}
+.check{color:#fff}
+
+/* ============ BEFORE (faithful, slim cards + gap like the original) ============ */
+#before .grid{max-width:940px;margin:34px auto 0;display:grid;grid-template-columns:1fr 250px 250px;gap:14px}
+#before .features{padding-top:6px}
+#before .features .flabel{font-family:var(--hc-fd);font-weight:600;font-size:18px;margin-bottom:22px}
+#before .frow{color:var(--hc-muted);font-size:15.5px;padding:15px 0}
+#before .card{border-radius:var(--r-lg);padding:0 0 24px;text-align:center;position:relative;overflow:hidden}
+#before .card.sel{background:var(--hc-plan-selected)}
+#before .card.alt{background:var(--hc-surface-2)}
+#before .cname{font-family:var(--hc-fd);font-weight:600;font-size:21px;padding:20px 0 10px}
+#before .crow{font-size:15px;padding:15px 0;font-weight:600}
+#before .old{color:var(--hc-dim);text-decoration:line-through;font-size:14px}
+#before .price{font-family:var(--hc-fd);font-weight:700;font-size:32px;margin-top:2px}
+#before .per{color:var(--hc-muted);font-size:13px}
+#before .continue{display:block;max-width:940px;margin:26px auto 0;width:100%;padding:17px;font-size:16px}
+
+/* ============ AFTER (redesign — interactive) ============ */
+#after .subhead{max-width:1040px;margin:2px auto 0;color:var(--hc-muted);font-size:15px;text-align:center}
+#after .cycle{display:flex;gap:6px;background:var(--hc-surface);border:1px solid var(--hc-line);border-radius:999px;padding:5px;width:max-content;margin:22px auto 30px}
+#after .cycle button{font-family:var(--hc-fd);font-weight:600;font-size:14px;color:var(--hc-muted);background:none;border:0;padding:9px 22px;border-radius:999px;cursor:pointer}
+#after .cycle button.on{color:#fff;background:var(--hc-grad)}
+#after .save{font-size:11px;color:#37d67a;margin-left:6px}
+#after .cards{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+#after .pc{background:var(--hc-surface);border:1.5px solid var(--hc-line);border-radius:var(--r-lg);padding:26px 24px;display:flex;flex-direction:column;position:relative;cursor:pointer;transition:border-color .2s,transform .2s var(--ease-out)}
+#after .pc:hover{transform:translateY(-3px)}
+#after .pc.chosen{border-color:var(--hc-red);box-shadow:0 0 0 1px var(--hc-red), 0 18px 50px rgba(210,8,32,.12);background:linear-gradient(180deg,#26101c 0%,var(--hc-surface) 60%)}
+#after .badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--hc-grad);font-family:var(--hc-fd);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:999px;white-space:nowrap}
+#after .badge.quiet{background:#2a2a2a;color:var(--hc-muted)}
+#after .pname{font-family:var(--hc-fd);font-weight:600;font-size:20px}
+#after .ptag{color:var(--hc-muted);font-size:13px;margin-top:4px;min-height:34px}
+#after .pprice{font-family:var(--hc-fd);font-weight:700;font-size:32px;margin-top:12px}
+#after .pper{color:#fff;font-size:13px;font-weight:600;background:#ffffff14;border-radius:6px;padding:3px 8px;display:inline-block;margin-top:8px}
+#after .pold{color:var(--hc-dim);text-decoration:line-through;font-size:14px;margin-left:8px}
+#after .feats{list-style:none;margin:18px 0 22px;display:flex;flex-direction:column;gap:10px}
+#after .feats li{font-size:13.5px;color:#d8d8d8;display:flex;gap:9px;align-items:flex-start}
+#after .feats li b{color:#fff}
+#after .tick{color:var(--hc-red);font-weight:700}
+#after .pc .cta{margin-top:auto;padding:13px;font-size:14.5px;width:100%}
+#after .pc .cta.ghost{background:none;border:1px solid #3a3a3a}
+#after .trust{max-width:1040px;margin:26px auto 0;display:flex;gap:26px;justify-content:center;flex-wrap:wrap;color:#cfcfcf;font-size:13.5px}
+#after .trust span b{color:#fff}
+#after .trust .k{color:#37d67a;font-weight:700;margin-right:6px}
+#after .callout{max-width:1040px;margin:16px auto 0;text-align:center;color:var(--hc-muted);font-size:12.5px}
+
+/* what changed — floating panel, per-state content */
+.diff{position:fixed;top:0;right:-480px;bottom:0;width:460px;z-index:95;background:#141414f2;border-left:1px solid #2f2f2f;backdrop-filter:blur(14px);transition:right .3s var(--ease-out);overflow-y:auto;padding:70px 28px 40px}
+.diff.show{right:0}
+.diff h4{font-family:var(--hc-fd);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--hc-dim);margin-bottom:14px}
+.diff ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.diff li{font-size:13.5px;color:#d5d5d5;line-height:1.5;border-left:3px solid var(--hc-red);padding-left:12px}
+.diff li b{color:#fff}
+.diff .dclose{position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:9px;background:#ffffff14;border:0;color:#fff;cursor:pointer}
+
+.toast{position:fixed;bottom:70px;left:50%;transform:translate(-50%,20px);background:#000d;border:1px solid #ffffff2c;border-radius:999px;padding:11px 22px;font-family:var(--hc-fd);font-weight:600;font-size:14px;opacity:0;transition:all .25s var(--ease-out);z-index:99;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button id="tb-before" class="active" onclick="show('before')">Current</button>
+  <button id="tb-after" onclick="show('after')">Redesign</button>
+  <button id="tb-diff" onclick="toggleDiff()" style="opacity:.7">What changed</button>
+</div>
+
+<div class="brand"><img src="/assets/hoichoi-logo.svg" alt="hoichoi"><span class="subpill" id="subpill">Subscribe</span></div>
+
+<!-- ================= BEFORE ================= -->
+<section id="before" class="stage show">
+  <div class="stage-tag">Current — hoichoi.tv/plans (replica)</div>
+  <div class="head">
+    <a class="backlink" href="../home/"><span class="back">&larr;</span><span class="title">Plans</span></a>
+    <button class="login">Login</button>
+  </div>
+  <div class="grid">
+    <div class="features">
+      <div class="flabel">Features</div>
+      <div class="frow">Offline Downloads</div>
+      <div class="frow">Movies &amp; Originals</div>
+      <div class="frow">All devices</div>
+      <div class="frow">Streams</div>
+      <div class="frow">Logged-in devices</div>
+    </div>
+    <div class="card sel">
+      <div class="cname">Annual</div>
+      <div class="crow check">&#10003;</div><div class="crow check">&#10003;</div><div class="crow check">&#10003;</div>
+      <div class="crow">2</div><div class="crow">4</div>
+      <div class="old">₹1499</div>
+      <div class="price">₹999</div><div class="per">per year</div>
+    </div>
+    <div class="card alt">
+      <div class="cname">Quarterly</div>
+      <div class="crow check">&#10003;</div><div class="crow check">&#10003;</div><div class="crow check">&#10003;</div>
+      <div class="crow">1</div><div class="crow">2</div>
+      <div class="old">₹599</div>
+      <div class="price">₹499</div><div class="per">per quarter</div>
+    </div>
+  </div>
+  <button class="cta continue">Continue With Annual Plan</button>
+  <a class="coupon">Apply coupon code</a>
+  <div class="terms">See our Terms of Use &amp; Privacy Policy</div>
+</section>
+
+<!-- ================= AFTER ================= -->
+<section id="after" class="stage">
+  <div class="stage-tag">Redesign — earn the click, don’t wall it</div>
+  <div class="head">
+    <a class="backlink" href="../home/?s=after"><span class="back">&larr;</span><span class="title">Start watching</span></a>
+    <button class="login">Log in</button>
+  </div>
+  <p class="subhead">Try it free. Pay monthly if you like it. Cancel in one tap, anytime — no calls, no email.</p>
+
+  <div class="cycle">
+    <button id="cy-mo" class="on" onclick="setCycle('mo')">Monthly</button>
+    <button id="cy-yr" onclick="setCycle('yr')">Annual <span class="save">save 44%</span></button>
+  </div>
+
+  <div class="cards">
+    <!-- FREE -->
+    <div class="pc" id="pc-free" onclick="choose('free')">
+      <span class="badge quiet">No card needed</span>
+      <div class="pname">Free</div>
+      <div class="ptag">A real shelf of films &amp; episodes, with ads. Your way in.</div>
+      <div class="pprice">₹0</div>
+      <span class="pper">Start in 10 seconds</span>
+      <ul class="feats">
+        <li><span class="tick">&#10003;</span> <span>Curated free library, <b>with ads</b></span></li>
+        <li><span class="tick">&#10003;</span> <span>1 stream · mobile &amp; web</span></li>
+        <li><span class="tick">&#10003;</span> <span>Upgrade anytime, keep your list</span></li>
+      </ul>
+      <button class="cta ghost" onclick="toast('Free account created — start watching (demo)')">Start free</button>
+    </div>
+
+    <!-- MONTHLY -->
+    <div class="pc chosen" id="pc-mo" onclick="choose('mo')">
+      <span class="badge" id="badge-mo">Most popular</span>
+      <div class="pname">Premium Monthly</div>
+      <div class="ptag">Everything, ad-free. Low commitment — leave whenever.</div>
+      <div class="pprice">₹149<span style="font-size:15px;font-weight:600">/mo</span></div>
+      <span class="pper">First 7 days free</span>
+      <ul class="feats">
+        <li><span class="tick">&#10003;</span> <span><b>Ad-free</b> · all Originals &amp; movies</span></li>
+        <li><span class="tick">&#10003;</span> <span>Full HD · 2 streams · 4 devices</span></li>
+        <li><span class="tick">&#10003;</span> <span>Offline downloads</span></li>
+        <li><span class="tick">&#10003;</span> <span><b>Cancel anytime in the app</b></span></li>
+      </ul>
+      <button class="cta" onclick="toast('7-day free trial started (demo)')">Start 7-day free trial</button>
+    </div>
+
+    <!-- ANNUAL -->
+    <div class="pc" id="pc-yr" onclick="choose('yr')">
+      <span class="badge quiet" id="badge-yr">Best value</span>
+      <div class="pname">Premium Annual</div>
+      <div class="ptag">Same as monthly — the cheapest way to stay a year.</div>
+      <div class="pprice">₹999<span class="pold">₹1788</span></div>
+      <span class="pper">Just ₹83 / month</span>
+      <ul class="feats">
+        <li><span class="tick">&#10003;</span> <span>Everything in Premium</span></li>
+        <li><span class="tick">&#10003;</span> <span><b>2 months free</b> vs monthly</span></li>
+        <li><span class="tick">&#10003;</span> <span>Full HD · 4 devices</span></li>
+        <li><span class="tick">&#10003;</span> <span>Cancel anytime in the app</span></li>
+      </ul>
+      <button class="cta ghost" id="cta-yr" onclick="toast('Annual plan selected (demo)')">Choose annual</button>
+    </div>
+  </div>
+
+  <div class="trust">
+    <span><span class="k">&#10003;</span><b>Cancel anytime</b>, in one tap</span>
+    <span><span class="k">&#10003;</span>We <b>email you before</b> any renewal</span>
+    <span><span class="k">&#10003;</span>No auto-charge surprises</span>
+  </div>
+  <div class="callout">Not sure? Start free — no card, no commitment. Upgrade the day a show hooks you.</div>
+</section>
+
+<!-- what changed: per-state -->
+<aside class="diff" id="diff">
+  <button class="dclose" onclick="toggleDiff()">✕</button>
+  <div id="diffcontent"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const DIFF_BEFORE = `
+  <h4>Current /plans — what the audit found (verified live)</h4>
+  <ul>
+    <li><b>Only two plans</b> — no monthly, no free/ad tier, no trial. The cheapest way to try hoichoi is ₹499 for a quarter, upfront.</li>
+    <li><b>Annual pre-selected</b> and pushed by the single CTA ("Continue With Annual Plan") — the largest commitment is the default ask.</li>
+    <li><b>No per-month framing</b> — annual is actually ₹83/mo, the market’s best deal, and the page never says it.</li>
+    <li><b>No cancellation reassurance</b> — 2026 reviews repeatedly report no self-serve cancel and post-cancel charges.</li>
+    <li><b>Next step is a phone-OTP login</b> — the exact step reviews say fails, worst for international users.</li>
+    <li><b>No value proposition</b> — a guest lands here mid-desire (from Watch) and gets a price sheet, not a reason.</li>
+  </ul>`;
+const DIFF_AFTER = `
+  <h4>Redesigned /plans — what changed &amp; why</h4>
+  <ul>
+    <li><b>Free, ad-supported entry</b> — surfaces the free catalogue hoichoi already runs on /free. No card, instant start.</li>
+    <li><b>Monthly at ₹149</b> — parity with the market’s anchor entry price; kills the quarter-upfront barrier.</li>
+    <li><b>Per-month framing everywhere</b> ("Just ₹83/month") — makes the existing annual price finally look like the best deal it is.</li>
+    <li><b>Trial with guardrails</b> — 7 days behind a UPI mandate with a pre-bill reminder; the industry’s trial-abuse lesson is built in, not ignored.</li>
+    <li><b>Cancel-anytime said out loud</b> (3×) + "we email you before any renewal" — directly answers the #1 review complaint.</li>
+    <li><b>Interactive selection</b> — Monthly/Annual toggle and clickable cards; the ask follows the user’s choice instead of defaulting to the biggest plan.</li>
+    <li><b>Illustrative data note:</b> plan names/features are proposals; pricing of current plans is real (₹499/₹999, live).</li>
+  </ul>`;
+
+let stage='before';
+function show(which){
+  stage=which;
+  document.getElementById('before').classList.toggle('show', which==='before');
+  document.getElementById('after').classList.toggle('show', which==='after');
+  document.getElementById('tb-before').classList.toggle('active', which==='before');
+  document.getElementById('tb-after').classList.toggle('active', which==='after');
+  document.getElementById('subpill').style.display = which==='before' ? 'block' : 'none';
+  updateDiff();
+}
+function updateDiff(){
+  document.getElementById('diffcontent').innerHTML = stage==='before' ? DIFF_BEFORE : DIFF_AFTER;
+}
+function toggleDiff(){
+  const d=document.getElementById('diff'); d.classList.toggle('show');
+  document.getElementById('tb-diff').style.opacity=d.classList.contains('show')?'1':'.7';
+  updateDiff();
+}
+function choose(k){
+  ['free','mo','yr'].forEach(x=>document.getElementById('pc-'+x).classList.toggle('chosen', x===k));
+}
+function setCycle(k){
+  document.getElementById('cy-mo').classList.toggle('on', k==='mo');
+  document.getElementById('cy-yr').classList.toggle('on', k==='yr');
+  choose(k==='mo' ? 'mo' : 'yr');
+  const bm=document.getElementById('badge-mo'), by=document.getElementById('badge-yr');
+  if(k==='yr'){ by.classList.remove('quiet'); by.textContent='Best value — ₹83/mo'; bm.classList.add('quiet'); bm.textContent='Flexible'; }
+  else { bm.classList.remove('quiet'); bm.textContent='Most popular'; by.classList.add('quiet'); by.textContent='Best value'; }
+}
+let toastT;
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'), 1800);
+  event && event.stopPropagation();
+}
+updateDiff();
+(function(){const q=new URLSearchParams(location.search);
+  if(q.get('s')==='after')show('after');
+  if(q.get('sel'))choose(q.get('sel'));
+  if(q.get('cycle'))setCycle(q.get('cycle'));
+  if(q.get('diff'))toggleDiff();
+  if(q.get('bare')){document.querySelector('.toolbar').style.display='none';document.querySelectorAll('.stage-tag').forEach(e=>e.style.display='none');}
+})();
+</script>
+</body>
+</html>

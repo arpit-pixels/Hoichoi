@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Redirecting…</title>
+<!-- The series overlay now lives INSIDE the connected home demo (click any card),
+     matching the real site's behaviour. This page only redirects, preserving state. -->
+<script>
+const q = new URLSearchParams(location.search);
+const after = q.get('s')==='after' ? '&s=after' : '';
+const bare = q.get('bare') ? '&bare=1' : '';
+location.replace('../home/?overlay=1' + after + bare);
+</script>
+</head>
+<body style="background:#111;color:#a8a8a8;font-family:sans-serif;padding:40px">
+Redirecting to the connected demo… <a href="../home/?overlay=1" style="color:#d20820">open manually</a>
+</body>
+</html>
