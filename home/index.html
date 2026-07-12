@@ -19,7 +19,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--hc-bg);color:var(--hc-text);font-family:var(--hc-fb);-webkit-font-smoothing:antialiased}
+body{background:var(--hc-bg);color:var(--hc-text);font-family:var(--hc-fb);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 img{display:block}
 a{text-decoration:none;color:inherit}
@@ -60,43 +60,61 @@ a{text-decoration:none;color:inherit}
 .mutechip{position:absolute;right:26px;bottom:112px;width:40px;height:40px;border-radius:10px;background:#00000066;border:1px solid #ffffff2b;display:flex;align-items:center;justify-content:center;color:#ddd;font-size:15px;z-index:6}
 .hname{font-family:var(--hc-fd);font-weight:600;font-size:15px;color:#ddd;margin:4px 0 2px}
 .herostrip{position:absolute;right:26px;bottom:26px;z-index:6;display:flex;gap:12px}
-.herostrip .h{width:130px;height:73px;border-radius:9px;overflow:hidden;cursor:pointer;border:3px solid transparent;opacity:.72;transition:all .2s var(--ease-out);flex:none}
+.herostrip .h{width:130px;height:73px;border-radius:9px;clip-path:url(#squircle);overflow:hidden;cursor:pointer;border:3px solid transparent;opacity:.72;transition:all .2s var(--ease-out);flex:none}
 .herostrip .h:hover{opacity:1}
 .herostrip .h.on{border-color:var(--hc-red);opacity:1}
 .herostrip .h img{width:100%;height:100%;object-fit:cover}
 
 /* rows + cards + real hover popover */
 .rows{padding:14px 0 60px}
-.row{margin:26px 0}
+.row{margin:26px 0;position:relative}
 .rowhead{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 12px}
 .rowhead h3{font-size:21px;font-weight:600}
 .rowhead .va{color:var(--hc-muted);font-size:13px}
-.track{display:flex;gap:14px;overflow:visible;padding-bottom:6px}
+/* clipped exactly like hoichoi.tv's own track (verified live: overflow-x:hidden) —
+   safe now that the hover preview is a portal and no longer a child that needs to
+   escape this box. Without this, cards past the row's own edge (inside the page's
+   46px gutter) rendered un-clipped and un-faded, since the gradient only covers
+   up to the row's box, not the page edge beyond it. */
+.track{display:flex;gap:14px;padding-bottom:6px;overflow:hidden}
+/* matches hoichoi.tv's own row-scroll control exactly (inspected live): a plain
+   two-stop gradient spanning the whole ~70px zone (no held solid %, so it fades
+   gradually with no visible seam) and a bare chevron icon 16px from the edge —
+   no circular badge behind it */
+.rowedge{position:absolute;top:0;bottom:6px;width:70px;z-index:45;opacity:0;transition:opacity .2s var(--ease-out);pointer-events:none;display:flex;align-items:center}
+.row:hover .rowedge.show{opacity:1;pointer-events:auto}
+.rowedge.left{left:0;justify-content:flex-start;background:linear-gradient(90deg,var(--hc-bg),transparent)}
+.rowedge.right{right:0;justify-content:flex-end;background:linear-gradient(270deg,var(--hc-bg),transparent)}
+.rowarrow{width:20px;height:20px;background:none;border:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;cursor:pointer;filter:drop-shadow(0 1px 3px #000a)}
+.rowedge.left .rowarrow{margin-left:16px}
+.rowedge.right .rowarrow{margin-right:16px}
+.rowarrow:hover{transform:scale(1.15)}
 .card{flex:none;width:236px;position:relative;cursor:pointer}
-.card>img{width:236px;height:133px;border-radius:10px;object-fit:cover;border:1px solid var(--hc-line)}
+.card>img{width:236px;height:133px;border-radius:10px;clip-path:url(#squircle);object-fit:cover;border:1px solid var(--hc-line)}
 .card .lab{font-size:13px;color:#cfcfcf;margin-top:8px}
 .card .badge{position:absolute;top:8px;left:8px;z-index:4;font-family:var(--hc-fd);font-weight:700;font-size:10px;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:6px}
 .card .badge.free{background:#37d67a;color:#06210f}
 .card .badge.prem{background:#000a;color:#ffd66b;border:1px solid #ffffff2e}
-.card .pop{position:absolute;left:50%;top:-48px;transform:translate(-50%,10px) scale(.94);width:352px;opacity:0;pointer-events:none;transition:opacity .26s var(--ease-out),transform .26s var(--ease-out);z-index:40;border-radius:12px;overflow:hidden;background:#181818;box-shadow:0 26px 70px #000d}
-.card:hover .pop{opacity:1;transform:translate(-50%,0) scale(1);transition-delay:.45s;pointer-events:auto}
-.card:first-child .pop{left:0;transform:translate(0,10px) scale(.94)}
-.card:first-child:hover .pop{transform:translate(0,0) scale(1)}
-.card:last-child .pop{left:auto;right:0;transform:translate(0,10px) scale(.94)}
-.card:last-child:hover .pop{transform:translate(0,0) scale(1)}
-.card .pop .vid{position:relative;height:198px;background:#000}
-.card .pop .vid img{width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
-.card .pop .mute{position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:8px;background:#00000088;border:1px solid #ffffff30;display:flex;align-items:center;justify-content:center;font-size:13px;color:#ddd}
-.card .pop .topicons{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:#000000aa;border-radius:9px;padding:5px 9px;color:#ccc;font-size:12px;font-family:var(--hc-fd)}
-.card .pop .pbody{padding:14px 16px 16px;text-align:left}
-.card .pop h4{font-family:var(--hc-fd);font-weight:600;font-size:19px;margin:0}
-.card .pop .pmeta{color:var(--hc-muted);font-family:var(--hc-fb);font-size:13px;margin:5px 0 12px}
-.card .pop .pwatch{width:100%;padding:12px;border-radius:10px;font-size:14.5px}
-.card .pop .syn{color:#cfcfcf;font-family:var(--hc-fb);font-size:13px;line-height:1.45;margin-top:12px}
-.card .pop .extras{display:flex;gap:8px;align-items:center}
-.card .pop .mini{flex:none;width:38px;height:38px;border-radius:9px;border:1px solid #3a3a3a;background:none;color:#fff;font-size:15px;cursor:pointer}
-.card .pop .freeline{color:#5fe39a;font-family:var(--hc-fb);font-size:12.5px;font-weight:600;margin-top:9px}
-.card .pop .stars{color:#ffd66b;font-family:var(--hc-fd);font-weight:600;font-size:13px}
+/* rich hover preview renders in #popover-root (a top-level portal), positioned via
+   JS with getBoundingClientRect — NOT nested inside the card/track. hoichoi.tv does
+   the same (verified live: their track is overflow-x:hidden, so a popup living
+   inside it would get clipped same as ours did — real hover previews always
+   escape the clipped row this way, they're never a child of it). */
+#popover-root .pop{position:fixed;width:352px;opacity:0;pointer-events:none;transition:opacity .22s var(--ease-out),transform .22s var(--ease-out);z-index:60;border-radius:12px;overflow:hidden;background:#181818;box-shadow:0 26px 70px #000d}
+#popover-root .pop.on{opacity:1;pointer-events:auto}
+.pop .vid{position:relative;height:198px;background:#000}
+.pop .vid img{width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
+.pop .mute{position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:8px;background:#00000088;border:1px solid #ffffff30;display:flex;align-items:center;justify-content:center;font-size:13px;color:#ddd}
+.pop .topicons{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:#000000aa;border-radius:9px;padding:5px 9px;color:#ccc;font-size:12px;font-family:var(--hc-fd)}
+.pop .pbody{padding:14px 16px 16px;text-align:left}
+.pop h4{font-family:var(--hc-fd);font-weight:600;font-size:19px;margin:0}
+.pop .pmeta{color:var(--hc-muted);font-family:var(--hc-fb);font-size:13px;margin:5px 0 12px}
+.pop .pwatch{width:100%;padding:12px;border-radius:10px;font-size:14.5px}
+.pop .syn{color:#cfcfcf;font-family:var(--hc-fb);font-size:13px;line-height:1.45;margin-top:12px}
+.pop .extras{display:flex;gap:8px;align-items:center}
+.pop .mini{flex:none;width:38px;height:38px;border-radius:9px;border:1px solid #3a3a3a;background:none;color:#fff;font-size:15px;cursor:pointer}
+.pop .freeline{color:#5fe39a;font-family:var(--hc-fb);font-size:12.5px;font-weight:600;margin-top:9px}
+.pop .stars{color:#ffd66b;font-family:var(--hc-fd);font-weight:600;font-size:13px}
 
 /* ===== series overlay ===== */
 .ovwrap{position:fixed;inset:0;z-index:70;display:none;background:rgba(5,5,6,.78);overflow-y:auto}
@@ -131,7 +149,7 @@ a{text-decoration:none;color:inherit}
 .ov .eptrack{display:flex;gap:16px;padding:20px 44px 8px;overflow-x:auto;scrollbar-width:none}
 .ov .eptrack::-webkit-scrollbar{display:none}
 .ov .epc{flex:none;width:262px}
-.ov .epc .eth{position:relative;height:148px;border-radius:10px;overflow:hidden}
+.ov .epc .eth{position:relative;height:148px;border-radius:10px;clip-path:url(#squircle);overflow:hidden}
 .ov .epc .eth img{width:100%;height:100%;object-fit:cover}
 .ov .epc .ebadge{position:absolute;top:8px;left:8px;font-family:var(--hc-fd);font-weight:700;font-size:11px;background:#000000aa;border-radius:6px;padding:3px 8px}
 .ov .epc .efree{position:absolute;top:8px;right:8px;font-family:var(--hc-fd);font-weight:700;font-size:10px;letter-spacing:.05em;text-transform:uppercase;background:#37d67a;color:#06210f;border-radius:6px;padding:3px 8px}
@@ -149,7 +167,7 @@ a{text-decoration:none;color:inherit}
 .ov .cast .cr{color:var(--hc-dim);font-size:12px;margin-top:3px}
 .ov .yml{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;padding:18px 44px 44px}
 .ov .yml .y{cursor:pointer}
-.ov .yml .y img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--hc-line)}
+.ov .yml .y img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;clip-path:url(#squircle);border:1px solid var(--hc-line)}
 .ov .yml .y .yt{font-size:12.5px;color:#cfcfcf;margin-top:7px}
 
 /* redesign top nav + banner */
@@ -185,6 +203,17 @@ a{text-decoration:none;color:inherit}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- squircle clip — copied verbatim from hoichoi.tv's own #tile-clip (inspected
+         live on their real site: objectBoundingBox, two bezier segments per corner
+         for true G2-continuous curvature, not a single-arc approximation). Reused
+         across every landscape tile here exactly as hoichoi reuses theirs. -->
+    <clipPath id="squircle" clipPathUnits="objectBoundingBox">
+      <path d="M0 0.31746031746031744C0 0.1678079365079365 0 0.09298174603174603 0.026151160714285714 0.046490952380952376C0.05230223214285714 0 0.09439196428571428 0 0.17857142857142858 0H0.8214285714285714C0.9056071428571428 0 0.9476964285714286 0 0.9738482142857142 0.046490952380952376C1 0.09298174603174603 1 0.1678079365079365 1 0.31746031746031744V0.6825396825396826C1 0.8321904761904761 1 0.907015873015873 0.9738482142857142 0.9535079365079365C0.9476964285714286 1 0.9056071428571428 1 0.8214285714285714 1H0.17857142857142858C0.09439196428571428 1 0.05230223214285714 1 0.026151160714285714 0.9535079365079365C0 0.907015873015873 0 0.8321904761904761 0 0.6825396825396826V0.31746031746031744Z" />
+    </clipPath>
+  </defs>
+</svg>
 
 <div class="toolbar">
   <button id="tb-before" class="active" onclick="show('before')">Current</button>
@@ -259,6 +288,7 @@ a{text-decoration:none;color:inherit}
   <div id="diffcontent"></div>
 </aside>
 <div class="toast" id="toast"></div>
+<div id="popover-root"></div>
 
 <script>
 const T = {
@@ -276,12 +306,14 @@ const src = s => s==='choddobeshi' ? '/assets/hero-choddobeshi.avif' : '/assets/
 /* mute + like icons, fetched from hoichoi.tv's own asset (assets/images/volume-x.svg + inline "Like" control) */
 const ICON_MUTE = `<svg width="19" height="19" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M25.6673 10.5L18.6673 17.5M18.6673 10.5L25.6673 17.5M11.2407 6.25998L7.54739 9.95328C7.34561 10.1551 7.24472 10.2559 7.12698 10.3281C7.0226 10.3921 6.9088 10.4392 6.78975 10.4678C6.65549 10.5 6.51281 10.5 6.22745 10.5H4.20065C3.54726 10.5 3.22056 10.5 2.971 10.6272C2.75147 10.739 2.573 10.9175 2.46114 11.137C2.33398 11.3866 2.33398 11.7133 2.33398 12.3667V15.6334C2.33398 16.2867 2.33398 16.6134 2.46114 16.863C2.573 17.0825 2.75147 17.261 2.971 17.3729C3.22056 17.5 3.54726 17.5 4.20065 17.5H6.22745C6.51281 17.5 6.65549 17.5 6.78975 17.5323C6.9088 17.5608 7.0226 17.608 7.12698 17.6719C7.24472 17.7441 7.34561 17.845 7.54738 18.0468L11.2407 21.7401C11.7405 22.2398 11.9903 22.4897 12.2049 22.5066C12.391 22.5212 12.573 22.4459 12.6942 22.3039C12.834 22.1403 12.834 21.7869 12.834 21.0801V6.91995C12.834 6.21316 12.834 5.85977 12.6942 5.69613C12.573 5.55414 12.391 5.47879 12.2049 5.49344C11.9903 5.51032 11.7405 5.76021 11.2407 6.25998Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_LIKE = `<svg width="18" height="18" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.83333 24.3333V11.5M1 13.8333V22C1 23.2887 2.04467 24.3333 3.33333 24.3333H18.9973C20.7248 24.3333 22.1939 23.0729 22.4566 21.3655L23.713 13.1989C24.0392 11.0787 22.3988 9.16667 20.2537 9.16667H16.1667C15.5223 9.16667 15 8.64433 15 8V3.87681C15 2.28799 13.712 1 12.1232 1C11.7442 1 11.4008 1.22318 11.2469 1.56948L7.14126 10.8072C6.95401 11.2285 6.5362 11.5 6.07515 11.5H3.33333C2.04467 11.5 1 12.5447 1 13.8333Z" stroke="white" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+/* each row cross-lists 2 extra real catalog titles (no invented shows) so a full-width
+   row reads as a real, browsable shelf instead of stopping short with dead space */
 const rows = [
   ['Detective’s Club', ['byomkesh','ekenbabu','feluda','theeken','nokolheere','choddobeshi','murderhills','byadh']],
-  ['Fearless Women', ['uttoron','noshtoneer','atonko','kuler-achaar','kaberi','sundarbaner']],
-  ['Weekend Binge', ['aynabaji','taandob','bibi-payra','bonolota','cheeni','kabuliwala']],
-  ['New on hoichoi', ['bhalobashar-bari','headline','jamai-bodol','gumnaami','abar-bibaho','putulnacher']],
-  ['Bengali Classics', ['cinemawala','apur-panchali','antarleen','asha-jaoar','pokkhirajer','rumi']]
+  ['Fearless Women', ['uttoron','noshtoneer','atonko','kuler-achaar','kaberi','sundarbaner','aynabaji','gumnaami']],
+  ['Weekend Binge', ['aynabaji','taandob','bibi-payra','bonolota','cheeni','kabuliwala','murderhills','byadh']],
+  ['New on hoichoi', ['bhalobashar-bari','headline','jamai-bodol','gumnaami','abar-bibaho','putulnacher','taandob','bibi-payra']],
+  ['Bengali Classics', ['cinemawala','apur-panchali','antarleen','asha-jaoar','pokkhirajer','rumi','headline','kuler-achaar']]
 ];
 /* verified live on hoichoi.tv/free (research/deep-recon-findings.md §5): Eken Babu,
    Noshtoneer, Rumi, Murder in the Hills, Byadh have a free first episode — all five
@@ -320,23 +352,96 @@ function popHTML(s, redesign, free){
   </div>`;
 }
 
+/* rich hover preview is a portal (#popover-root), not embedded in the card — see
+   the .track overflow:hidden comment above for why */
+let popShowT, popHideT;
+function showPop(cardEl, s, redesign, free){
+  clearTimeout(popShowT); clearTimeout(popHideT);
+  popShowT = setTimeout(() => {
+    const root = document.getElementById('popover-root');
+    root.innerHTML = popHTML(s, redesign, free);
+    const popEl = root.firstElementChild;
+    const r = cardEl.getBoundingClientRect();
+    const popW = 352;
+    const left = Math.max(8, Math.min(r.left + r.width/2 - popW/2, window.innerWidth - popW - 8));
+    popEl.style.left = left + 'px';
+    popEl.style.top = (r.top - 48) + 'px';
+    popEl.addEventListener('mouseenter', () => clearTimeout(popHideT));
+    popEl.addEventListener('mouseleave', hidePop);
+    requestAnimationFrame(() => popEl.classList.add('on'));
+  }, 450);
+}
+function hidePop(){
+  clearTimeout(popShowT);
+  popHideT = setTimeout(() => {
+    const root = document.getElementById('popover-root');
+    root.innerHTML = '';
+  }, 120);
+}
 function cardBefore(s){
-  return `<div class="card" onclick="openOverlay('${s}',false)"><img src="${src(s)}" alt="${T[s]}"><div class="lab">${T[s]}</div>${popHTML(s,false,false)}</div>`;
+  return `<div class="card" onclick="openOverlay('${s}',false)" onmouseenter="showPop(this,'${s}',false,false)" onmouseleave="hidePop()"><img src="${src(s)}" alt="${T[s]}"><div class="lab">${T[s]}</div></div>`;
 }
 function cardAfter(s,i){
   const free = freeRow.includes(s);
-  return `<div class="card" onclick="openOverlay('${s}',true)">
+  return `<div class="card" onclick="openOverlay('${s}',true)" onmouseenter="showPop(this,'${s}',true,${free})" onmouseleave="hidePop()">
     <span class="badge ${free?'free':'prem'}">${free?'Free':'Premium'}</span>
     <img src="${src(s)}" alt="${T[s]}">
     <div class="lab">${T[s]}</div>
-    ${popHTML(s,true,free)}
   </div>`;
 }
-function renderRow(title, items, fn, id){
-  return `<div class="row" ${id?`id="${id}"`:''}><div class="rowhead"><h3>${title}</h3><span class="va">View All ›</span></div>
-    <div class="track">${items.map(fn).join('')}</div></div>`;
+const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+/* rows "scroll" via transform:translateX, not native overflow-x — native overflow
+   would force overflow-y off 'visible' too (CSS can't split axes on one element),
+   which was clipping the rich hover preview. transform keeps the track fully
+   visible; the page's own overflow-x:hidden hides whatever scrolls past the edge. */
+const rowOffsets = {};
+function maxRowOffset(track){ return Math.max(0, track.scrollWidth - track.clientWidth); }
+function updateRowEdges(id){
+  const track = document.getElementById(id+'-track');
+  const row = document.getElementById(id);
+  if(!track || !row) return;
+  const max = maxRowOffset(track);
+  const cur = rowOffsets[id] || 0;
+  const left = row.querySelector('.rowedge.left');
+  const right = row.querySelector('.rowedge.right');
+  if(left) left.classList.toggle('show', cur > 4);
+  if(right) right.classList.toggle('show', cur < max - 4);
 }
-document.getElementById('rows-before').innerHTML = rows.map(r=>renderRow(r[0], r[1], cardBefore)).join('');
+function scrollRow(id, dir){
+  const track = document.getElementById(id+'-track');
+  if(!track) return;
+  const start = rowOffsets[id] || 0;
+  const target = Math.max(0, Math.min(maxRowOffset(track), start + dir*500));
+  const dur = 380, t0 = performance.now();
+  function step(now){
+    const p = Math.min(1, (now-t0)/dur);
+    const ease = 1 - Math.pow(1-p, 3);
+    const val = start + (target-start)*ease;
+    track.style.transform = `translateX(${-val}px)`;
+    rowOffsets[id] = val;
+    if(p<1) requestAnimationFrame(step);
+    else updateRowEdges(id);
+  }
+  requestAnimationFrame(step);
+}
+function initRowArrows(containerId){
+  document.querySelectorAll('#'+containerId+' .row').forEach(row=>{
+    if(row.querySelector('.track')) updateRowEdges(row.id);
+  });
+}
+/* real hoichoi.tv rows scroll horizontally via hover-revealed arrows, not a fixed
+   6-up grid — replicated here (real, verified interaction, not a new invention) */
+function renderRow(title, items, fn, id){
+  id = id || 'row-'+slugify(title);
+  return `<div class="row" id="${id}">
+    <div class="rowhead"><h3>${title}</h3><span class="va">View All ›</span></div>
+    <div class="rowedge left"><button class="rowarrow" onclick="scrollRow('${id}',-1)" aria-label="Scroll left">&#10094;</button></div>
+    <div class="track" id="${id}-track">${items.map(fn).join('')}</div>
+    <div class="rowedge right"><button class="rowarrow" onclick="scrollRow('${id}',1)" aria-label="Scroll right">&#10095;</button></div>
+  </div>`;
+}
+document.getElementById('rows-before').innerHTML = rows.map(r=>renderRow(r[0], r[1], cardBefore, 'b-'+slugify(r[0]))).join('');
+requestAnimationFrame(()=>initRowArrows('rows-before'));
 
 /* ---------- hero rotation strip (matches hoichoi's billboard-select pattern) ---------- */
 const HERO_CANDIDATES = ['choddobeshi','byomkesh','ekenbabu','feluda','atonko'];
@@ -372,9 +477,10 @@ const VP_BANNER = `<div class="vp">
 </div>`;
 document.getElementById('rows-after').innerHTML =
   renderRow('▶ Free to watch now — no account needed', freeRow, (s,i)=>cardAfter(s,0), 'freeshelf') +
-  rows.slice(0,2).map(r=>renderRow(r[0], r[1], (s,i)=>cardAfter(s,i))).join('') +
+  rows.slice(0,2).map(r=>renderRow(r[0], r[1], (s,i)=>cardAfter(s,i), 'a-'+slugify(r[0]))).join('') +
   VP_BANNER +
-  rows.slice(2).map(r=>renderRow(r[0], r[1], (s,i)=>cardAfter(s,i))).join('');
+  rows.slice(2).map(r=>renderRow(r[0], r[1], (s,i)=>cardAfter(s,i), 'a-'+slugify(r[0]))).join('');
+requestAnimationFrame(()=>initRowArrows('rows-after'));
 
 /* ---------- dynamic series overlay ---------- */
 const FELUDA_EPS = [
