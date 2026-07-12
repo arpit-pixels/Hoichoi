@@ -63,6 +63,15 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 
 /* ============ AFTER (redesign — interactive) ============ */
 #after .subhead{max-width:1040px;margin:2px auto 0;color:var(--hc-muted);font-size:15px;text-align:center}
+#after .showhero{position:relative;max-width:1040px;margin:18px auto 0;border-radius:16px;overflow:hidden;height:186px;background:#1a1a1a}
+#after .showhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+#after .showhero .shade{position:absolute;inset:0;background:linear-gradient(100deg,#0d0d0d 22%,rgba(13,13,13,.84) 46%,rgba(13,13,13,.4) 72%,rgba(13,13,13,.1) 100%),linear-gradient(0deg,#0d0d0d 10%,transparent 62%)}
+#after .showhero-back{position:absolute;top:14px;left:18px;z-index:3;font-family:var(--hc-fd);font-weight:600;font-size:12px;color:#f0f0f0;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;backdrop-filter:blur(6px);cursor:pointer}
+#after .showhero-back:hover{background:rgba(0,0,0,.7)}
+#after .showhero-content{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:18px 26px 16px;max-width:640px}
+#after .showhero-title{font-family:var(--hc-fd);font-weight:700;font-size:27px;line-height:1.1;text-shadow:0 2px 14px rgba(0,0,0,.65)}
+#after .showhero-meta{font-family:var(--hc-fb);color:#e4e4e4;font-size:12.5px;margin-top:5px;text-shadow:0 1px 6px rgba(0,0,0,.65)}
+#after .showhero-line{font-family:var(--hc-fd);font-weight:600;font-size:14.5px;margin-top:9px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 #after .cycle{display:flex;gap:6px;background:var(--hc-surface);border:1px solid var(--hc-line);border-radius:999px;padding:5px;width:max-content;margin:22px auto 30px}
 #after .cycle button{font-family:var(--hc-fd);font-weight:600;font-size:14px;color:var(--hc-muted);background:none;border:0;padding:9px 22px;border-radius:999px;cursor:pointer}
 #after .cycle button.on{color:#fff;background:var(--hc-grad)}
@@ -152,10 +161,21 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 <!-- ================= AFTER ================= -->
 <section id="after" class="stage">
   <div class="head">
-    <a class="backlink" href="../home/?s=after"><span class="back">&larr;</span><span class="title">Choose your plan</span></a>
+    <a class="backlink" href="../home/?s=after"><span class="back" id="head-back">&larr;</span><span class="title">Choose your plan</span></a>
     <button class="login">Log in</button>
   </div>
   <p class="subhead">Try it free. Pay only when a show hooks you.</p>
+
+  <div class="showhero" id="showhero" style="display:none">
+    <img id="showhero-art" src="" alt="">
+    <div class="shade"></div>
+    <a class="showhero-back" id="showhero-back" href="#">&larr; Back to show details</a>
+    <div class="showhero-content">
+      <div class="showhero-title" id="showhero-title"></div>
+      <div class="showhero-meta" id="showhero-meta"></div>
+      <div class="showhero-line" id="showhero-line"></div>
+    </div>
+  </div>
 
   <div class="cycle">
     <button id="cy-mo" class="on" onclick="setCycle('mo')">Monthly</button>
@@ -167,7 +187,7 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
     <div class="pc" id="pc-free" onclick="choose('free')">
       <span class="badge quiet">No card needed</span>
       <div class="pname">Free</div>
-      <div class="ptag">A real shelf of films &amp; episodes, with ads. Your way in.</div>
+      <div class="ptag" id="free-tag">A real shelf of films &amp; episodes, with ads. Your way in.</div>
       <div class="pprice">₹0</div>
       <span class="pper">Start in 10 seconds</span>
       <ul class="feats">
@@ -175,7 +195,7 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
         <li><span class="tick">&#10003;</span> <span>1 stream · mobile &amp; web</span></li>
         <li><span class="tick">&#10003;</span> <span>Upgrade anytime, keep your list</span></li>
       </ul>
-      <button class="cta solidlight" onclick="toast('Free account created — start watching (demo)')">Start free</button>
+      <button class="cta solidlight" id="free-cta" onclick="toast('Free account created — start watching (demo)')">Start free</button>
     </div>
 
     <!-- PREMIUM (Monthly/Annual toggle lives inside this one card) -->
@@ -213,6 +233,78 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 <div class="toast" id="toast"></div>
 
 <script>
+/* mirrors home/index.html's title map + image lookup, so a show carried over
+   via ?show= can render its artwork and name in the context banner below */
+const T = {
+  choddobeshi:'Choddobeshi', byomkesh:'Byomkesh', ekenbabu:'Eken Babu', feluda:'Feludar Goyendagiri',
+  theeken:'The Eken', nokolheere:'Nokol Heere', uttoron:'Uttoron', noshtoneer:'Noshtoneer',
+  atonko:'Atonko', 'kuler-achaar':'Kuler Achaar', kaberi:'Kaberi', sundarbaner:'Sundarbaner Vidyasagar',
+  aynabaji:'Aynabaji', taandob:'Taandob', 'bibi-payra':'Bibi Payra', bonolota:'Bonolota Express',
+  cheeni:'Cheeni', kabuliwala:'Kabuliwala', 'bhalobashar-bari':'Bhalobashar Bari', headline:'Headline',
+  'jamai-bodol':'Jamai Bodol', gumnaami:'Gumnaami', 'abar-bibaho':'Abar Bibaho Obhijaan',
+  putulnacher:'Putulnacher Itikatha', cinemawala:'Cinemawala', 'apur-panchali':'Apur Panchali',
+  antarleen:'Antarleen', 'asha-jaoar':'Asha Jaoar Majhe', pokkhirajer:'Pokkhirajer Dim', rumi:'Rumi',
+  murderhills:'Murder in the Hills', byadh:'Byadh'
+};
+const src = s => s==='choddobeshi' ? '/assets/hero-choddobeshi.avif' : '/assets/p-'+s+'.avif';
+/* verified genre/season counts (matches home/index.html); others get a neutral line */
+const POP = {
+  ekenbabu:{meta:'Detective · 9 Seasons'}, feluda:{meta:'Detective · 3 Seasons'},
+  byomkesh:{meta:'Detective · 8 Seasons'}, choddobeshi:{meta:'Detective Mystery · 1 Season'},
+  murderhills:{meta:'Thriller · Mystery · 1 Season'}, byadh:{meta:'Thriller · 1 Season'}
+};
+const popMeta = s => (POP[s] && POP[s].meta) || null;
+/* mirrors home/index.html's freeRow — verified live on hoichoi.tv/free
+   (research/deep-recon-findings.md §5): Eken Babu, Noshtoneer, Rumi, Murder in the
+   Hills, Byadh have a free first episode. Everything else here is premium-only. */
+const freeRow = ['ekenbabu','noshtoneer','rumi','murderhills','byadh'];
+
+let currentShow = null;
+let currentCycle = 'mo';
+
+function premiumCtaText(){
+  if(currentShow && !freeRow.includes(currentShow)) return 'Watch ' + T[currentShow] + ' with Premium';
+  return currentCycle==='yr' ? 'Subscribe — ₹999/year' : 'Start 7-day free trial';
+}
+
+function updateFreeCard(){
+  const tagEl = document.getElementById('free-tag');
+  const ctaEl = document.getElementById('free-cta');
+  if(currentShow && !freeRow.includes(currentShow)){
+    tagEl.innerHTML = '<b>' + T[currentShow] + '</b> isn’t included in Free. A real shelf of other films &amp; episodes, with ads.';
+    ctaEl.textContent = 'Browse free titles';
+    ctaEl.onclick = function(){ event && event.stopPropagation(); location.href = '../home/?s=after#freeshelf'; };
+  } else if(currentShow && freeRow.includes(currentShow)){
+    tagEl.innerHTML = 'Includes <b>' + T[currentShow] + '</b>, plus our curated free library, with ads.';
+    ctaEl.textContent = 'Watch ' + T[currentShow] + ' free';
+    ctaEl.onclick = function(){ event && event.stopPropagation(); toast('▶ Playing Episode 1 — free (demo)'); };
+  } else {
+    tagEl.innerHTML = 'A real shelf of films &amp; episodes, with ads. Your way in.';
+    ctaEl.textContent = 'Start free';
+    ctaEl.onclick = function(){ event && event.stopPropagation(); toast('Free account created — start watching (demo)'); };
+  }
+}
+
+function renderShowHero(key){
+  currentShow = key;
+  const isFree = freeRow.includes(key);
+  const art = document.getElementById('showhero-art');
+  art.src = src(key); art.alt = T[key];
+  document.getElementById('showhero-title').textContent = T[key];
+  const meta = popMeta(key);
+  const metaEl = document.getElementById('showhero-meta');
+  metaEl.textContent = meta || '';
+  metaEl.style.display = meta ? 'block' : 'none';
+  document.getElementById('showhero-back').href = '../home/?s=after&overlay=' + encodeURIComponent(key);
+  document.getElementById('showhero-line').textContent = isFree
+    ? 'Choose a plan to watch ' + T[key]
+    : 'Premium unlocks ' + T[key] + ' — or browse our free shelf instead.';
+  document.getElementById('showhero').style.display = 'block';
+  document.getElementById('head-back').style.display = 'none';
+  document.getElementById('prem-cta').textContent = premiumCtaText();
+  updateFreeCard();
+}
+
 const DIFF_BEFORE = `
   <h4>Current /plans — what the audit found (verified live)</h4>
   <ul>
@@ -222,6 +314,7 @@ const DIFF_BEFORE = `
     <li><b>Nothing reassures you about cancelling</b> — 2026 reviews repeatedly say people can't cancel on their own and get charged again even after they do cancel.</li>
     <li><b>The next step is logging in with a phone number and a text-message code</b> — reviews say this exact step fails often, especially for people outside India.</li>
     <li><b>Nothing explains why you should sign up</b> — a visitor who just clicked Watch lands here and sees only a list of prices, with no reason given to pay.</li>
+    <li><b>The page forgets what you clicked</b> — arrive here from any show's Watch button and there's no sign of which title brought you, just a generic list of plans.</li>
   </ul>`;
 const DIFF_AFTER = `
   <h4>Redesigned /plans — what changed &amp; why</h4>
@@ -235,6 +328,8 @@ const DIFF_AFTER = `
     <li><b>No trial, no renewal information, at all</b> — that's Current. The redesign's button says exactly what happens ("Start 7-day free trial" for monthly, "Subscribe — ₹999/year" for annual), and the note underneath adds what Current never mentions: when it renews (auto-renews after day 7; charged today, renews in 12 months).</li>
     <li><b>The free trial has limits, so it can't be gamed</b> — you set up automatic payment through UPI (India's bank-payment system) before the trial starts, and you get a reminder message before you're ever charged. Streaming services that skipped this ended up with people creating new accounts over and over just to keep getting free trials.</li>
     <li><b>The page says "cancel anytime" three separate times</b>, and promises an email before every renewal — directly answering the complaint that came up most often in reviews.</li>
+    <li><b>The page remembers what you clicked</b> — arrive here from a show's Watch button and a hero at the top shows that title's own artwork and name. Genre and season info shows when we have it, and is left out rather than shown vaguely when we don't. The plan cards stay the main focus and fully visible below — this is just enough context to feel like a continuation, not a reset back to a generic price sheet.</li>
+    <li><b>The page is honest about which plan actually gets you the title</b> — arrive from a show with a free first episode (Eken Babu, Noshtoneer, Rumi, Murder in the Hills, Byadh) and it says "Choose a plan to watch Eken Babu," because Free genuinely includes it. Arrive from any other show and it says "Premium unlocks Byomkesh — or browse our free shelf instead" — the Free card is explicit that this title isn't included in it, instead of implying either plan gets you there.</li>
     <li><b>A note on the numbers:</b> the plan names and features shown are proposals, not final. The ₹499 and ₹999 prices are hoichoi's real, current prices, taken from the live site.</li>
   </ul>`;
 
@@ -260,6 +355,7 @@ function choose(k){
   ['free','premium'].forEach(x=>document.getElementById('pc-'+x).classList.toggle('chosen', x===k));
 }
 function setCycle(k){
+  currentCycle = k;
   document.getElementById('cy-mo').classList.toggle('on', k==='mo');
   document.getElementById('cy-yr').classList.toggle('on', k==='yr');
   const badge=document.getElementById('badge-premium');
@@ -270,7 +366,7 @@ function setCycle(k){
     tag.textContent='Everything, ad-free. The cheapest way to stay a year.';
     price.innerHTML='₹83<span style="font-size:15px;font-weight:600">/mo</span>';
     pill.textContent='Charged today — renews in 12 months unless you cancel';
-    cta.textContent='Subscribe — ₹999/year';
+    cta.textContent=premiumCtaText();
     cta.onclick=()=>toast('Annual plan started (demo)');
     feats.innerHTML=`<li><span class="tick">&#10003;</span> <span>Everything in Premium</span></li>
       <li><span class="tick">&#10003;</span> <span><b>2 months free</b> vs monthly</span></li>
@@ -281,7 +377,7 @@ function setCycle(k){
     tag.textContent='Everything, ad-free. Low commitment — leave whenever.';
     price.innerHTML='₹149<span style="font-size:15px;font-weight:600">/mo</span>';
     pill.textContent='Auto-renews after day 7 unless you cancel — free until then';
-    cta.textContent='Start 7-day free trial';
+    cta.textContent=premiumCtaText();
     cta.onclick=()=>toast('7-day free trial started (demo)');
     feats.innerHTML=`<li><span class="tick">&#10003;</span> <span><b>Ad-free</b> · all Originals &amp; movies</span></li>
       <li><span class="tick">&#10003;</span> <span>Full HD · 2 streams · 4 devices</span></li>
@@ -301,6 +397,8 @@ updateDiff();
   if(q.get('sel'))choose(q.get('sel'));
   if(q.get('cycle'))setCycle(q.get('cycle'));
   if(q.get('diff'))toggleDiff();
+  const showKey = q.get('show');
+  if(showKey && T[showKey]) renderShowHero(showKey);
   if(q.get('bare')){document.querySelector('.toolbar').style.display='none';}
 })();
 </script>

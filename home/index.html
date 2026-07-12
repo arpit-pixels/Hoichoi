@@ -239,7 +239,7 @@ a{text-decoration:none;color:inherit}
         <img class="titleimg" id="hero-timg-after" src="/assets/title-choddobeshi.png" alt="Choddobeshi">
         <div class="hname" id="hero-name-after">Choddobeshi</div>
         <div class="hmeta" id="hero-meta-after">Detective Mystery · 1 Season · 2026 · U/A 13+</div>
-        <div class="hbtns"><button class="cta hwatch" id="hero-watch-after" onclick="openOverlay('choddobeshi',true)">&#9654;&nbsp; Watch Episode 1 free</button><button class="ghost hwatch" style="border-radius:12px" onclick="toast('▶ Trailer would play (demo)')">&#9654; Trailer</button><button class="hplus">+</button></div>
+        <div class="hbtns"><button class="cta hwatch" id="hero-watch-after" onclick="watchAction('choddobeshi')">&#9654;&nbsp; Start 7-day free trial</button><button class="ghost hwatch" style="border-radius:12px" onclick="toast('▶ Trailer would play (demo)')">&#9654; Trailer</button><button class="hplus">+</button></div>
       </div>
       <div class="herostrip" id="herostrip-after"></div>
       <div class="mutechip">&#128263;</div>
@@ -269,27 +269,33 @@ const T = {
   cheeni:'Cheeni', kabuliwala:'Kabuliwala', 'bhalobashar-bari':'Bhalobashar Bari', headline:'Headline',
   'jamai-bodol':'Jamai Bodol', gumnaami:'Gumnaami', 'abar-bibaho':'Abar Bibaho Obhijaan',
   putulnacher:'Putulnacher Itikatha', cinemawala:'Cinemawala', 'apur-panchali':'Apur Panchali',
-  antarleen:'Antarleen', 'asha-jaoar':'Asha Jaoar Majhe', pokkhirajer:'Pokkhirajer Dim', rumi:'Rumi'
+  antarleen:'Antarleen', 'asha-jaoar':'Asha Jaoar Majhe', pokkhirajer:'Pokkhirajer Dim', rumi:'Rumi',
+  murderhills:'Murder in the Hills', byadh:'Byadh'
 };
 const src = s => s==='choddobeshi' ? '/assets/hero-choddobeshi.avif' : '/assets/p-'+s+'.avif';
 /* mute + like icons, fetched from hoichoi.tv's own asset (assets/images/volume-x.svg + inline "Like" control) */
 const ICON_MUTE = `<svg width="19" height="19" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M25.6673 10.5L18.6673 17.5M18.6673 10.5L25.6673 17.5M11.2407 6.25998L7.54739 9.95328C7.34561 10.1551 7.24472 10.2559 7.12698 10.3281C7.0226 10.3921 6.9088 10.4392 6.78975 10.4678C6.65549 10.5 6.51281 10.5 6.22745 10.5H4.20065C3.54726 10.5 3.22056 10.5 2.971 10.6272C2.75147 10.739 2.573 10.9175 2.46114 11.137C2.33398 11.3866 2.33398 11.7133 2.33398 12.3667V15.6334C2.33398 16.2867 2.33398 16.6134 2.46114 16.863C2.573 17.0825 2.75147 17.261 2.971 17.3729C3.22056 17.5 3.54726 17.5 4.20065 17.5H6.22745C6.51281 17.5 6.65549 17.5 6.78975 17.5323C6.9088 17.5608 7.0226 17.608 7.12698 17.6719C7.24472 17.7441 7.34561 17.845 7.54738 18.0468L11.2407 21.7401C11.7405 22.2398 11.9903 22.4897 12.2049 22.5066C12.391 22.5212 12.573 22.4459 12.6942 22.3039C12.834 22.1403 12.834 21.7869 12.834 21.0801V6.91995C12.834 6.21316 12.834 5.85977 12.6942 5.69613C12.573 5.55414 12.391 5.47879 12.2049 5.49344C11.9903 5.51032 11.7405 5.76021 11.2407 6.25998Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_LIKE = `<svg width="18" height="18" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.83333 24.3333V11.5M1 13.8333V22C1 23.2887 2.04467 24.3333 3.33333 24.3333H18.9973C20.7248 24.3333 22.1939 23.0729 22.4566 21.3655L23.713 13.1989C24.0392 11.0787 22.3988 9.16667 20.2537 9.16667H16.1667C15.5223 9.16667 15 8.64433 15 8V3.87681C15 2.28799 13.712 1 12.1232 1C11.7442 1 11.4008 1.22318 11.2469 1.56948L7.14126 10.8072C6.95401 11.2285 6.5362 11.5 6.07515 11.5H3.33333C2.04467 11.5 1 12.5447 1 13.8333Z" stroke="white" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const rows = [
-  ['Detective’s Club', ['byomkesh','ekenbabu','feluda','theeken','nokolheere','choddobeshi']],
+  ['Detective’s Club', ['byomkesh','ekenbabu','feluda','theeken','nokolheere','choddobeshi','murderhills','byadh']],
   ['Fearless Women', ['uttoron','noshtoneer','atonko','kuler-achaar','kaberi','sundarbaner']],
   ['Weekend Binge', ['aynabaji','taandob','bibi-payra','bonolota','cheeni','kabuliwala']],
   ['New on hoichoi', ['bhalobashar-bari','headline','jamai-bodol','gumnaami','abar-bibaho','putulnacher']],
   ['Bengali Classics', ['cinemawala','apur-panchali','antarleen','asha-jaoar','pokkhirajer','rumi']]
 ];
-const freeRow = ['choddobeshi','byomkesh','atonko','aynabaji','cheeni','headline'];
+/* verified live on hoichoi.tv/free (research/deep-recon-findings.md §5): Eken Babu,
+   Noshtoneer, Rumi, Murder in the Hills, Byadh have a free first episode — all five
+   now exist in this prototype's catalog with real key art sourced from hoichoi.tv. */
+const freeRow = ['ekenbabu','noshtoneer','rumi','murderhills','byadh'];
 
 /* verified info (live captures); others get a neutral line */
 const POP = {
   ekenbabu:{meta:'Detective · 9 Seasons · U/A 13+', syn:'Eken Babu, a middle-aged Bengali detective, solves cases with wit and humour, aided by his friends Bapi and Pramatha.'},
   feluda:{meta:'Detective · 3 Seasons · U/A 13+', syn:'When Feluda lands in Darjeeling with Topshe and Lalmohan Babu, a murder makes Feluda don the hat of a private investigator on a quest to unmask the killer.'},
   byomkesh:{meta:'Detective · 8 Seasons · U/A 13+', syn:'Bengal’s most elegant sleuth always finds his way, even in the darkest of mysteries — Byomkesh and his confidante, Ajit.'},
-  choddobeshi:{meta:'Detective Mystery · 1 Season · U/A 13+', syn:'A locked-room mystery pulls a reluctant sleuth into a house where every guest is a suspect.'}
+  choddobeshi:{meta:'Detective Mystery · 1 Season · U/A 13+', syn:'A locked-room mystery pulls a reluctant sleuth into a house where every guest is a suspect.'},
+  murderhills:{meta:'Thriller · Mystery · 1 Season · U/A 16+', syn:'The seemingly natural death of a legendary movie star in Darjeeling threatens to expose a dark past of the serene hill station.'},
+  byadh:{meta:'Thriller · 1 Season · U/A 13+', syn:'The Department of Unusual Cases investigates the brutal beheading of sparrows in rural Bengal, uncovering shocking secrets.'}
 };
 const pop = (s) => POP[s] || {meta:'Series · U/A 13+', syn:'A hoichoi Original — Bengali series.'};
 
@@ -306,7 +312,7 @@ function popHTML(s, redesign, free){
       <h4>${T[s]}</h4>
       <div class="pmeta">${d.meta}${redesign?` &nbsp;·&nbsp; <span class="stars">★ ${(7.8+(s.length%6)/10).toFixed(1)}</span>`:''}</div>
       ${redesign
-        ? `<div class="extras"><button class="cta pwatch" style="flex:1" onclick="event.stopPropagation();openOverlay('${s}',true)">▶&nbsp; ${free?'Watch Ep 1 — free':'Watch Now'}</button><button class="mini" onclick="event.stopPropagation();toast('Added to My List (demo)')">+</button><button class="mini" onclick="event.stopPropagation();toast('Liked (demo)')">👍</button></div>
+        ? `<div class="extras"><button class="cta pwatch" style="flex:1" onclick="event.stopPropagation();watchAction('${s}')">▶&nbsp; ${free?'Watch Ep 1 — free':'Watch Now'}</button><button class="mini" onclick="event.stopPropagation();toast('Added to My List (demo)')">+</button><button class="mini" onclick="event.stopPropagation();toast('Liked (demo)')">👍</button></div>
            ${free?'<div class="freeline">Episode 1 free — no account needed</div>':'<div class="freeline" style="color:var(--hc-muted)">7-day free trial · cancel anytime in the app</div>'}`
         : `<a class="cta pwatch" href="../plans/" onclick="event.stopPropagation()">▶&nbsp; Watch Now</a>`}
       <div class="syn">${d.syn}</div>
@@ -348,7 +354,7 @@ function selectHero(prefix, key){
   document.getElementById('hero-meta-'+prefix).textContent = key==='choddobeshi' ? 'Detective Mystery · 1 Season · 2026 · U/A 13+' : d.meta;
   if(prefix==='after'){
     const btn = document.getElementById('hero-watch-after');
-    btn.setAttribute('onclick', `openOverlay('${key}',true)`);
+    btn.setAttribute('onclick', `watchAction('${key}')`);
     btn.innerHTML = freeRow.includes(key) ? '&#9654;&nbsp; Watch Episode 1 free' : '&#9654;&nbsp; Start 7-day free trial';
   }
   document.getElementById('herostrip-'+prefix).innerHTML = heroStripHTML(prefix, key);
@@ -398,14 +404,14 @@ function overlayHTML(key, redesign){
       <button class="closex" onclick="closeOverlay()">✕</button>
       <div class="vicons"><span class="vi">${ICON_MUTE}</span><span class="vi">${ICON_LIKE}</span></div>
       ${isFeluda?'<div class="tart"><div class="l1">ফেলুদার গোয়েন্দাগিরি</div><div class="l2">দার্জিলিং জমজমাট</div></div>':''}
-      ${redesign?'<div class="trailerchip"><span style="width:7px;height:7px;border-radius:50%;background:var(--hc-red)"></span> Trailer playing · tap for sound</div>':''}
+      <div class="trailerchip"><span style="width:7px;height:7px;border-radius:50%;background:var(--hc-red)"></span> Trailer playing · tap for sound</div>
     </div>
     <div class="ctarow">
       <div class="watchcol">
         ${redesign
           ? (free
               ? `<button class="cta watchbtn" onclick="toast('▶ Playing Episode 1 — free (demo)')">▶&nbsp; Watch S1 E1 — free</button>`
-              : `<button class="cta watchbtn" onclick="toast('7-day free trial started (demo)')">▶&nbsp; Start 7-day free trial</button>`)
+              : `<a class="cta watchbtn" href="../plans/?s=after&show=${key}">▶&nbsp; Start 7-day free trial</a>`)
           : `<a class="cta watchbtn" href="../plans/">▶&nbsp; Watch S1 E1</a>`}
         <button class="watchlist" onclick="toast('Added to Watchlist (demo)')"><span class="plus">+</span> Watchlist</button>
       </div>
@@ -443,6 +449,13 @@ function closeOverlay(){
   document.getElementById('ovwrap').classList.remove('open');
   document.body.style.overflow='';
 }
+/* An explicit "Watch" label honours its promise directly — free titles play
+   immediately, paid titles go straight to a show-aware /plans. Only a plain
+   poster/card click opens the detail screen (see openOverlay above). */
+function watchAction(key){
+  if(freeRow.includes(key)) toast('▶ Playing Episode 1 — free (demo)');
+  else location.href = '../plans/?s=after&show=' + encodeURIComponent(key);
+}
 function scrollFree(){
   const el=document.getElementById('freeshelf');
   if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
@@ -450,16 +463,22 @@ function scrollFree(){
 
 /* ---------- what changed: per-state ---------- */
 const DIFF_BEFORE = `
-  <h4>Current homepage — what the audit found (verified live)</h4>
+  <h4>Homepage — what the audit found (verified live)</h4>
   <ul>
     <li><b>A wall of thumbnails greets strangers</b> — nothing explains why someone should sign up, just rows of shows and a small "Subscribe" button.</li>
     <li><b>The free shows are hidden</b> — hoichoi already has a free-episodes page (Eken Babu &amp; Noshtoneer, free to watch), but it sits behind an unlabeled icon at the bottom of the left-hand menu.</li>
     <li><b>Menu labels are invisible</b> until you move your mouse over them; search is just a magnifying-glass icon, not a place to type.</li>
-    <li><b>Moving your mouse over a show is genuinely good</b> (it plays a trailer, shows a synopsis, offers Watch Now) — but it never says what's free, and clicking Watch sends guests straight to the pricing page.</li>
-    <li><b>Every "Watch" button leads to the same price page</b> — the big image at the top of the page, the mouse-over preview, and the show's own detail screen all send guests to the price page before they've watched a single second (verified live).</li>
+    <li><b>Moving your mouse over a show is genuinely good</b> (it plays a trailer, shows a synopsis, offers Watch Now) — but it never says what's free.</li>
+    <li><b>Every "Watch" button on the homepage leads to the same price page</b> — the big image at the top of the page and the mouse-over preview both send guests there before they've watched a single second (verified live).</li>
+  </ul>
+  <h4 style="margin-top:26px">Show detail screen — what the audit found (verified live)</h4>
+  <ul>
+    <li><b>The detail screen itself is already good</b> — trailer, synopsis, seasons, and cast are all there, and reviews praise it (verified live).</li>
+    <li><b>But it treats every show identically</b> — no rating, no trending signal, no sign that some episodes are free. A stranger can't tell a hidden gem from filler.</li>
+    <li><b>Its own Watch button leads to the same blank price page as everywhere else</b> — no free episode, no trial, just a price sheet, no matter which show you were looking at.</li>
   </ul>`;
 const DIFF_AFTER = `
-  <h4>Redesigned homepage — what changed &amp; why</h4>
+  <h4>Homepage — what changed &amp; why</h4>
   <ul>
     <li><b>Two "Start free" moments, spaced out</b> — Current has no "start free" ask anywhere, just a small "Subscribe" label. The redesign asks once in the menu at the top of the page for anyone ready now, and again lower down the page, after a couple of rows, for anyone still browsing.</li>
     <li><b>The free shows are now the first row</b> — the same free-episodes strategy hoichoi already runs, just moved from a hidden page to the very front of the homepage. Costs nothing new to do.</li>
@@ -467,8 +486,13 @@ const DIFF_AFTER = `
     <li><b>A Trailer button sits next to the main button</b> — someone who doesn't recognize the show yet gets an easier first step than "watch" or "start a trial." People who already know they want the show can commit right away; people who don't can preview first.</li>
     <li><b>The mouse-over preview stays, with one line added</b> — it already showed a trailer and synopsis; now it also says whether the episode is free or paid, and lets you add the show to your list. Ratings shown are for demo purposes only.</li>
     <li><b>Free/Premium tags exist at all</b> — Current shows no distinction between any of its shows; every single one looks identically locked behind the same price page. The redesign tags only the shows in the real free row as "Free"; everything else is honestly "Premium."</li>
-    <li><b>Every "Watch" button now opens the show's detail screen first</b> — instead of skipping straight to the price page (verified live, see "Current"). The screen itself stays as good as it was (trailer, synopsis, seasons, cast), with a stronger sales pitch added: a "trailer playing" label and plain-English trial terms.</li>
-    <li><b>Clicking Watch on a Free show plays a free episode; on a Premium show it starts a 7-day trial</b> — Current does neither. Every Watch button there leads to the same price page, with no free episode and no trial offered anywhere.</li>
+    <li><b>Watch and explore now do different jobs</b> — clicking a poster or title still opens the detail screen, unchanged. Clicking an explicit "Watch" button acts directly instead: free titles play immediately, paid titles go straight to a plan that still shows which title brought you there. Current makes no such distinction — every Watch click there leads to the same blank price page (verified live).</li>
+  </ul>
+  <h4 style="margin-top:26px">Show detail screen — what changed &amp; why</h4>
+  <ul>
+    <li><b>The trailer, synopsis, seasons, and cast are kept exactly as they are on Current</b> — this screen was never the problem, so it wasn't replaced.</li>
+    <li><b>What's new is clearer proof</b> — a star rating, a trending signal, and, only for the titles that genuinely offer one, a clear "Episode 1 free" message. These help a visitor judge whether a show is worth trying before they're asked to pay.</li>
+    <li><b>Its own Watch button now matches what the homepage promises</b> — free titles play immediately, paid titles go straight to a plan that still shows the title you came for, instead of the blank price page Current sends everyone to.</li>
   </ul>`;
 
 let stage='before';
