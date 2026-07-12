@@ -395,6 +395,7 @@ const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)
    which was clipping the rich hover preview. transform keeps the track fully
    visible; the page's own overflow-x:hidden hides whatever scrolls past the edge. */
 const rowOffsets = {};
+const rowAnimFrame = {};
 function maxRowOffset(track){ return Math.max(0, track.scrollWidth - track.clientWidth); }
 function updateRowEdges(id){
   const track = document.getElementById(id+'-track');
@@ -410,6 +411,11 @@ function updateRowEdges(id){
 function scrollRow(id, dir){
   const track = document.getElementById(id+'-track');
   if(!track) return;
+  /* cancel any in-flight animation on this row first — without this, clicking
+     the arrow again before the 380ms animation finishes (easy to do) starts a
+     second rAF loop that fights the first over track.style.transform, and the
+     scroll can get stuck short of the target instead of reaching it */
+  if(rowAnimFrame[id]) cancelAnimationFrame(rowAnimFrame[id]);
   const start = rowOffsets[id] || 0;
   const target = Math.max(0, Math.min(maxRowOffset(track), start + dir*500));
   const dur = 380, t0 = performance.now();
@@ -419,10 +425,10 @@ function scrollRow(id, dir){
     const val = start + (target-start)*ease;
     track.style.transform = `translateX(${-val}px)`;
     rowOffsets[id] = val;
-    if(p<1) requestAnimationFrame(step);
-    else updateRowEdges(id);
+    if(p<1){ rowAnimFrame[id] = requestAnimationFrame(step); }
+    else { rowAnimFrame[id] = null; updateRowEdges(id); }
   }
-  requestAnimationFrame(step);
+  rowAnimFrame[id] = requestAnimationFrame(step);
 }
 function initRowArrows(containerId){
   document.querySelectorAll('#'+containerId+' .row').forEach(row=>{
