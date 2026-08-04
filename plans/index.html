@@ -371,7 +371,7 @@ body.v2on{overflow:hidden}
    instead of an obviously wrong crop. Dulled via filter (grayscale+brightness),
    not element opacity — opacity would also wash out the mask's own contrast. */
 .v2pc-showart{position:absolute;inset:0;z-index:0;border-radius:20px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .8s var(--ease-out)}
-.v2pc-showart.on{opacity:1}
+.v2pc-showart.on{opacity:.55}
 /* was 100% 50% (right/centre). object-position's X/Y are the SOURCE-image point
    pinned to that % of the box — moving the visible content right on screen
    means pinning a point further LEFT in the source (X decreases); moving it up
@@ -457,7 +457,10 @@ body.v2on{overflow:hidden}
 .v2cta:hover{filter:brightness(1.05) saturate(1.03);box-shadow:0 3px 12px rgba(210,8,32,.12);transform:scale(1.02)}
 .v2cta .txt{position:relative;z-index:2;font-family:var(--hc-fd);font-weight:600;font-size:17px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .v2cta-ghost{font-family:var(--hc-fd);font-weight:600;font-size:16.5px;color:#fff;background:none;border:1px solid rgba(255,255,255,.28);border-radius:14px;height:56px;cursor:pointer;margin-top:auto;width:100%;transition:all .2s var(--ease-out)}
-.v2cta-ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+/* subtler than a plain white-up hover — the card around it is deliberately
+   dulled now, so a hover that jumps straight to full white read as a spike
+   against that quiet palette */
+.v2cta-ghost:hover{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.04)}
 /* the 3 trust pointers are pinned near the bottom of the viewport (out of the
    centered flow) so they read as closing reassurance, appearing last */
 .v2trust{position:absolute;left:0;right:0;bottom:26px;z-index:3;font-family:var(--hc-fb);color:#cfcfcf;font-size:12.5px;display:flex;justify-content:center;gap:20px}
@@ -632,7 +635,7 @@ body.v2on{overflow:hidden}
           <li><span class="tick">&#10003;</span><span>1 stream &middot; mobile &amp; web</span></li>
           <li><span class="tick">&#10003;</span><span>Upgrade anytime</span></li>
         </ul>
-        <button class="v2cta-ghost" id="v2free-cta" onclick="toast('Free account created — start watching (demo)')">Start free</button>
+        <button class="v2cta-ghost" id="v2free-cta" onclick="location.href='../home/?s=v2#freeshelf'">Browse free titles</button>
       </div>
 
       <div class="v2pc v2prem" id="v2pc-prem">
@@ -1449,8 +1452,11 @@ function v2Cycle(k){
 function v2CtaLabel(){
   const el=document.getElementById('v2cta-txt');
   let txt;
+  /* the plain "no show carried over" case always reads as a trial pitch —
+     the trial applies either way you bill, so the Monthly/Yearly toggle
+     shouldn't flip this label; only a carried-over show overrides it. */
   if(v2Show && !freeRow.includes(v2Show)) txt='Watch '+T[v2Show]+' with Premium';
-  else txt=v2CycleState==='yr'?'Subscribe — ₹999/year':'Start 7-day free trial';
+  else txt='Start 7-day free trial';
   if(V2_GS&&!V2_REDUCE){gsap.to(el,{autoAlpha:0,y:-5,duration:.15,onComplete:()=>{el.textContent=txt;gsap.fromTo(el,{y:6},{autoAlpha:1,y:0,duration:.25});}});}
   else el.textContent=txt;
 }
@@ -1482,18 +1488,17 @@ function v2SetShow(key){
   const fcta=document.getElementById('v2free-cta');
   /* only the free-eligible case still discloses anything here — it's
      genuinely useful ("here's what else you get"). The not-eligible case
-     no longer states "X isn't in Free" explicitly; the tag stays hidden and
-     the CTA just says "Browse free titles" (true, not a false claim,
-     just quieter). */
+     no longer states "X isn't in Free" explicitly; the tag just stays hidden.
+     The CTA itself always reads "Browse free titles" now — Free is the plan
+     you're meant to look past, and a name-specific "Watch X free" button
+     made it compete for attention like a second Premium pitch. One quiet,
+     consistent label regardless of which show carried over (or none at all). */
   if(free){
     ftag.style.display='block';
     ftag.innerHTML='Includes <b>'+T[key]+'</b> — plus the whole free shelf, with ads.';
-    fcta.textContent='Watch '+T[key]+' free';
-    fcta.onclick=function(ev){(ev||event).stopPropagation();toast('▶ Playing Episode 1 — free (demo)');};
-  } else {
-    fcta.textContent='Browse free titles';
-    fcta.onclick=function(ev){(ev||event).stopPropagation();location.href='../home/?s=v2#freeshelf';};
   }
+  fcta.textContent='Browse free titles';
+  fcta.onclick=function(ev){(ev||event).stopPropagation();location.href='../home/?s=v2#freeshelf';};
   v2CtaLabel();
 }
 
