@@ -231,16 +231,16 @@ a{text-decoration:none;color:inherit}
 
 <div class="toolbar">
   <span class="tblabel">Viewing</span>
-  <button id="tb-before" class="active" onclick="show('before')">Current</button>
+  <button id="tb-before" onclick="show('before')">Current</button>
   <button id="tb-after" onclick="show('after')">Redesign V1</button>
-  <button id="tb-v2" onclick="show('v2')">Redesign V2</button>
+  <button id="tb-v2" class="active" onclick="show('v2')">Redesign V2</button>
   <span class="tbdiv"></span>
   <button id="tb-diff" class="tb-diff" onclick="toggleDiff()" style="opacity:.75">&#9432;&nbsp;What changed</button>
 </div>
 <div class="tbhint" id="tbhint"><b>&#9656;&nbsp;This is a live before/after.</b><br>Switch between the real hoichoi and my redesign — right here.</div>
 
 <!-- ============ CURRENT ============ -->
-<section id="before" class="stage show">
+<section id="before" class="stage">
   <div class="brand"><img src="/assets/hoichoi-logo.svg" alt="hoichoi"><span class="subpill">Subscribe</span></div>
   <nav class="side">
     <span class="it"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg><span class="lab">My hoichoi</span></span>
@@ -269,7 +269,7 @@ a{text-decoration:none;color:inherit}
 </section>
 
 <!-- ============ REDESIGN ============ -->
-<section id="after" class="stage">
+<section id="after" class="stage show">
   <nav class="topnav">
     <img class="logo" src="/assets/hoichoi-logo.svg" alt="hoichoi">
     <a class="act">Home</a><a>Shows</a><a>Movies</a><a class="free" onclick="scrollFree()">Watch Free</a><a href="../plans/?s=after">Plans</a>
@@ -625,7 +625,10 @@ const DIFF_AFTER = `
     <li><b>Its own Watch button now matches what the homepage promises</b> — free titles play immediately, paid titles go straight to a plan that still shows the title you came for, instead of the blank price page Current sends everyone to.</li>
   </ul>`;
 
-let stage='before';
+/* V2 is the default landing state now — this markup ships with #after shown
+   and #tb-v2 active, so a plain /home/ (no ?s=) lands there without a flash
+   of Current first. */
+let stage='v2';
 /* V2 note: the homepage + detail overlay are intentionally unchanged in V2 —
    the V2 pass (this round) lives on /plans. Here "v2" renders the same
    after-state but carries ?s=v2 into every /plans link so the state persists. */
@@ -668,9 +671,12 @@ function toast(msg){
 updateDiff();
 (function(){const q=new URLSearchParams(location.search);
   const s=q.get('s');
-  if(s==='after'||s==='v2')show(s);
+  /* default (no ?s=) lands on v2 now; ?s=before/after still override it */
+  if(s==='before')show('before');
+  else if(s==='after')show('after');
+  else show('v2');
   const ov=q.get('overlay');
-  if(ov)openOverlay(T[ov]?ov:'feluda', s==='after'||s==='v2');
+  if(ov)openOverlay(T[ov]?ov:'feluda', stage==='after'||stage==='v2');
   if(q.get('diff'))toggleDiff();
   if(q.get('bare')){document.querySelector('.toolbar').style.display='none';}
 })();
