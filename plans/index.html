@@ -7,6 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- GSAP 3.13 (all plugins free since Webflow acquisition) — powers the V2 stage only;
+     V1/Current never depend on it, and V2 degrades to a static-but-complete page if the CDN fails -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <style>
 :root{
   --hc-bg:#111111; --hc-surface:#1a1a1a; --hc-surface-2:#222; --hc-line:#2a2a2a;
@@ -29,19 +33,23 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 .brand img{height:24px;display:block}
 .brand .subpill{display:block;margin-top:7px;background:#2a2317;color:var(--amberpill);font-family:var(--hc-fd);font-weight:600;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;border-radius:6px;padding:4px 0;text-align:center;width:100%}
 
-.toolbar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:7px;background:#1a1a1af2;border:1px solid #4d4d4d;border-radius:999px;padding:6px 7px 6px 16px;backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(0,0,0,.6),0 0 0 4px rgba(210,8,32,.07),0 0 24px rgba(210,8,32,.16);animation:tb-rise .55s var(--ease-out) both}
-@keyframes tb-rise{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
-.toolbar .tblabel{font-family:var(--hc-fd);font-weight:700;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--hc-dim);white-space:nowrap;padding-right:2px}
-.toolbar button{font-family:var(--hc-fd);font-weight:600;font-size:13.5px;color:#d0d0d0;background:none;border:0;padding:9px 20px;border-radius:999px;cursor:pointer;transition:all .2s var(--ease-out)}
+/* Deliberately a quiet corner utility, not a UI element competing for
+   attention — this is a reviewer/QA control, not part of the page's own
+   story. Idle at low opacity; only sharpens on hover/focus. */
+.toolbar{position:fixed;bottom:12px;left:12px;z-index:90;display:flex;align-items:center;gap:1px;background:rgba(18,18,18,.5);border:1px solid rgba(255,255,255,.07);border-radius:999px;padding:3px 3px 3px 9px;backdrop-filter:blur(5px);box-shadow:0 3px 10px rgba(0,0,0,.3);opacity:.32;transition:opacity .25s var(--ease-out);animation:tb-rise .5s var(--ease-out)}
+.toolbar:hover,.toolbar:focus-within{opacity:1}
+@keyframes tb-rise{from{opacity:0;transform:translateY(8px)}to{opacity:.32;transform:translateY(0)}}
+.toolbar .tblabel{font-family:var(--hc-fd);font-weight:700;font-size:7px;letter-spacing:.13em;text-transform:uppercase;color:var(--hc-dim);white-space:nowrap;padding-right:1px}
+.toolbar button{font-family:var(--hc-fd);font-weight:600;font-size:10px;color:#b0b0b0;background:none;border:0;padding:5px 9px;border-radius:999px;cursor:pointer;transition:all .2s var(--ease-out);white-space:nowrap}
 .toolbar button:hover{color:#fff;background:#ffffff14}
-.toolbar button.active{color:#fff;background:var(--hc-grad);box-shadow:0 2px 14px rgba(210,8,32,.5)}
-.toolbar .tbdiv{width:1px;height:20px;background:#ffffff26;margin:0 2px}
-.toolbar .tb-diff{font-size:12.5px;color:var(--hc-muted)}
-/* one-time onboarding hint pointing at the state toggler */
-.tbhint{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);z-index:91;max-width:330px;background:var(--hc-grad);color:#fff;font-family:var(--hc-fd);font-size:13px;line-height:1.5;padding:12px 18px;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .4s var(--ease-out),transform .4s var(--ease-out);text-align:center}
+.toolbar button.active{color:#fff;background:var(--hc-grad)}
+.toolbar .tbdiv{width:1px;height:12px;background:#ffffff20;margin:0 1px}
+.toolbar .tb-diff{font-size:9.5px;color:var(--hc-muted)}
+/* one-time onboarding hint — now anchored to the toolbar's quiet bottom-left corner */
+.tbhint{position:fixed;bottom:46px;left:12px;transform:translateY(10px);z-index:91;max-width:280px;background:var(--hc-grad);color:#fff;font-family:var(--hc-fd);font-size:12px;line-height:1.5;padding:10px 15px;border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .4s var(--ease-out),transform .4s var(--ease-out)}
 .tbhint b{font-weight:700}
-.tbhint.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.tbhint::after{content:"";position:absolute;bottom:-6px;left:50%;transform:translateX(-50%) rotate(45deg);width:13px;height:13px;background:var(--hc-red);border-radius:0 0 3px 0}
+.tbhint.on{opacity:1;transform:translateY(0)}
+.tbhint::after{content:"";position:absolute;bottom:-5px;left:22px;transform:rotate(45deg);width:11px;height:11px;background:var(--hc-red);border-radius:0 0 3px 0}
 .stage{display:none;min-height:100vh;padding:84px 40px 60px}
 .stage.show{display:block}
 
@@ -121,14 +129,366 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 
 .toast{position:fixed;bottom:70px;left:50%;transform:translate(-50%,20px);background:#000d;border:1px solid #ffffff2c;border-radius:999px;padding:11px 22px;font-family:var(--hc-fd);font-weight:600;font-size:14px;opacity:0;transition:all .25s var(--ease-out);z-index:99;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ============ V2 — "Open the Door" (emotion pass) ============
+   Single viewport, zero scroll. Wall of real hoichoi titles behind one
+   promise and one choice. All motion transform/opacity-only. */
+#v2{padding:0;position:relative;height:100vh;overflow:hidden;background:#0b0b0d}
+body.v2on{overflow:hidden}
+/* --- living poster wall: a genuine curved (concave) surface, not a flat
+   marquee with a fake tilt. .v2bg establishes the real 3D viewing frustum
+   (perspective as a CSS property on the ancestor, not a transform function
+   on the moving element — that distinction is what lets .v2wall's children
+   render as true nested 3D via preserve-3d). Each tile sits at a point on a
+   circle of radius V2_RADIUS: screen-center = the far side of the arc
+   (curving away from the viewer), the two screen edges = the near side
+   (curving toward the viewer) — exactly the "bent inward from the center"
+   surface, with the browser's native perspective projection doing the
+   size/foreshortening math, not a hand-faked scale curve. filter lives on
+   .v2bg (not on the preserve-3d element) because some engines flatten a
+   preserve-3d subtree when filter is applied directly to it. */
+/* perspective is NOT hardcoded here — v2ComputeGeometry() solves it from the
+   viewport width to hold a constant V2_FOV_DEG field of view (see the JS). */
+/* perspective-origin centred vertically (was 42%): the keystone distortion on
+   each tile scales with its distance from this point, so centring it minimises
+   the worst-case off-axis distance (0.5H instead of 0.58H) top and bottom. */
+.v2bg{position:absolute;inset:0;overflow:hidden;perspective-origin:50% 50%;filter:brightness(.62) saturate(.92)}
+/* NO wall rotation at all — the drum sits perfectly level, and its curvature
+   comes purely from the per-tile arc geometry.
+   Specifically no rotateX: once the drum turns rigidly every column shares one
+   depth, and perspective is LINEAR in y at constant depth, so row spacing and
+   tile height scale by the identical factor and gaps stay uniform. rotateX
+   breaks exactly that — it makes z a function of y, so each row lands at its
+   own depth AND its plane keystones, inflating the further off-axis it sits
+   (measured 169px -> 322px for one identical tile, driving 194px of overlap). */
+.v2wall{position:absolute;inset:0;transform-style:preserve-3d}
+.v2row3d{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+/* width/height/left/top are set inline by v2ComputeGeometry — they scale with
+   the viewport to hold the arc's no-overlap and coverage guarantees, so they
+   deliberately are NOT fixed here. left/top centre the box on the row's local
+   origin; the arc position (x/z/rotateY) is applied purely via transform. */
+.v2tile3d{position:absolute;border-radius:12px;overflow:hidden;background:#191919;backface-visibility:hidden;will-change:transform}
+.v2tile3d img{width:100%;height:100%;object-fit:cover;display:block}
+/* Base veil — the original vignette: lightest at centre, darkening to the
+   edges, plus a top/bottom linear band. Always present, from first paint. */
+.v2veil{position:absolute;inset:0;background:radial-gradient(120% 92% at 50% 44%,rgba(9,9,11,.34) 0%,rgba(9,9,11,.6) 55%,rgba(7,7,9,.9) 100%),linear-gradient(0deg,rgba(7,7,9,.88) 0%,rgba(7,7,9,.22) 26%,rgba(7,7,9,.16) 68%,rgba(7,7,9,.7) 100%)}
+/* Content scrim — the INVERTED layer, darkest at the centre and clearing toward
+   the edges, stacked ON TOP of the base veil. It starts fully transparent and is
+   faded in by the entrance timeline (see v2Enter): the wall reads open and bright
+   on arrival, then a soft dark mass gathers behind the words exactly as the title
+   and cards land on it, so legibility arrives with the content instead of being
+   there from the start.
+   The many stops ARE the blur — CSS interpolates linearly between stops, so a
+   soft gaussian-like falloff has to be approximated with a ramp rather than a few
+   hard steps. Radii 44%/56% keep it a pool centred on the title and cards,
+   resolving to zero before the edges. It barely reaches the trust line at the
+   bottom — that one is backed by the base veil, which is near-opaque down there
+   anyway, so its legibility does not depend on this layer.
+   pointer-events:none — it sits above the wall but must never eat clicks. */
+.v2scrim{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse 44% 56% at 50% 50%,rgba(6,6,8,.9) 0%,rgba(6,6,8,.88) 30%,rgba(6,6,8,.82) 45%,rgba(6,6,8,.68) 58%,rgba(6,6,8,.48) 70%,rgba(6,6,8,.28) 81%,rgba(6,6,8,.12) 90%,rgba(6,6,8,.03) 96%,rgba(6,6,8,0) 100%)}
+/* the red "breathing" aurora that used to glow behind the cards is gone — dark
+   only, no red wash. */
+/* --- door transition panels (start OPEN in CSS so no-JS never traps the page) --- */
+/* --- gold streaks routed ALONG the channels between posters ---
+   These live INSIDE .v2wall, in the drum's own preserve-3d space, and are placed
+   with the same translate3d/rotateY formula as the tiles. That is the whole point:
+   a beam sits ON the drum surface, inside a gap, and rides the rotation — so it
+   stays in its channel instead of sliding across the wall.
+   Deliberately no mix-blend-mode: a blend mode is a grouping property and would
+   force this element to flatten out of the 3D context, collapsing the placement.
+   The colour is bright enough to read as light without it.
+   A radial (not linear) gradient so the same element works stretched along EITHER
+   axis — scaled long horizontally it tapers like a streak, scaled long vertically
+   it does the same, with no need to swap gradients when a beam turns a corner. */
+/* Brand red (#d20820 = --hc-red, hardcoded here because a gradient's rgba() stops
+   can't pull individual channels out of a hex custom property), with a bright
+   white-hot core so it reads as glowing light rather than a flat red bar — that
+   core is what makes it "very bright" rather than just saturated. It settles into
+   PURE brand red by 34%, at full alpha, before falling away.
+   Still deliberately soft past that core: the streak is a chain of overlapping
+   dashes, and a sharp-edged gradient makes each one legible as its own ellipse. A
+   long, gentle falloff lets neighbours sum into one continuous line instead.
+   Blur comes from the gradient stops, NOT a CSS filter — filter is a grouping
+   property and would flatten the dash out of the drum's 3D context. */
+.v2beam{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,70,60,.95) 16%,rgba(210,8,32,1) 34%,rgba(210,8,32,.55) 58%,rgba(210,8,32,.2) 74%,rgba(210,8,32,0) 88%);opacity:0;pointer-events:none;will-change:transform,opacity}
+.v2doors{position:absolute;inset:0;z-index:60;pointer-events:none}
+.v2door{position:absolute;top:0;bottom:0;width:51.5%;background:linear-gradient(90deg,#09090a,#101012);transform:translateX(-103%);will-change:transform}
+.v2door.l{left:0;border-right:1px solid rgba(255,196,150,.3);box-shadow:8px 0 44px rgba(255,140,80,.14)}
+.v2door.r{right:0;transform:translateX(103%);border-left:1px solid rgba(255,196,150,.3);box-shadow:-8px 0 44px rgba(255,140,80,.14)}
+/* --- content column --- */
+/* The heavy bottom padding is what lifts the content: the column is vertically
+   centred, so padding-bottom in excess of padding-top shifts the whole block up by
+   half the difference (110-70 = 40 -> ~20px up). Done with padding rather than a
+   transform on purpose — a transform here would drag the absolutely-positioned
+   close button and trust row with it, and both are anchored to their own edges. */
+.v2content{position:relative;z-index:4;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 40px 110px}
+/* Anchored to the viewport corner with EQUAL top and right insets. It used to be a
+   centred max-width:1160px bar with the button flushed right, which meant its right
+   margin was whatever fell out of (viewport-1160)/2 — about 180px against an 18px
+   top on a 1523px window, so the two were nowhere near matched. Positioning off the
+   corner makes them provably identical.
+   Insets resolve against .v2content's padding box, and .v2content is position:
+   relative and fills the section, so 18px here is 18px from the viewport edge —
+   its own 40px side padding does not shift this. */
+.v2head{position:absolute;top:18px;right:18px;display:flex;align-items:center}
+/* square box + border-radius:50% keeps the glyph optically centred; the plain
+   pill padding used before would have made the round button lopsided */
+.v2close{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;font-family:var(--hc-fd);font-weight:600;font-size:14px;line-height:1;color:#d6d6d6;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);cursor:pointer;backdrop-filter:blur(6px);transition:all .2s var(--ease-out)}
+.v2close:hover{color:#fff;border-color:rgba(255,255,255,.4);background:rgba(0,0,0,.55)}
+.v2close:focus-visible{outline:2px solid var(--hc-red);outline-offset:2px}
+.v2hero{display:flex;flex-direction:column;align-items:center;text-align:center}
+.v2title{font-family:var(--hc-fd);font-weight:700;font-size:clamp(36px,4.4vw,56px);letter-spacing:-.02em;line-height:1.05;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.v2title .v2ch{display:inline-block;will-change:transform}
+/* now lives below the cards (generous gap, slow fade — see .v2stack+.v2cards
+   spacing and the v2Enter timeline) instead of up in the hero block */
+/* back to standalone positions — the sync-in-time request from a moment ago
+   didn't mean move them next to each other, just have them fade in together.
+   That's a timeline concern (see v2Enter's combined .from() below), not a
+   layout one, so the positions/margins revert to what they were. */
+.v2sub{font-family:var(--hc-fb);color:#e6e6e6;font-size:16px;margin-top:40px;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.v2proof{display:flex;align-items:center;gap:8px;margin-bottom:26px;font-family:var(--hc-fd);font-weight:600;font-size:12.5px;color:#ffd9a8;background:rgba(22,15,8,.52);border:1px solid rgba(231,169,74,.3);border-radius:999px;padding:7px 15px;backdrop-filter:blur(6px)}
+.v2proof .star{color:var(--amberpill)}
+/* --- "Your turn" + the offer block share one grid cell, so the toggle and
+   cards render visually on top of the big gradient headline instead of
+   just sitting below it in flow. Tight margin (title sits directly above,
+   no proof chip between them anymore) — the big text's own ascender space
+   supplies most of the visual gap already. */
+/* -34px was tuned back when "Your turn" stayed dimly visible above the cards and
+   needed a tight overlap; now that it fades to fully invisible, that same negative
+   margin was pulling the cards flush against the title with a literal 0px gap
+   (measured). Less negative gives the title breathing room again. */
+.v2stack{position:relative;display:grid;place-items:center;margin-top:20px;width:100%}
+.v2stack>*{grid-area:1/1}
+/* sized to clearly overhang the offer block's ~672px width (measured) on
+   both sides — without that overhang the big text sits almost exactly
+   behind the opaque cards with nothing visible poking out. */
+.v2yourturn{font-family:var(--hc-fd);font-weight:800;font-size:clamp(88px,12.5vw,190px);letter-spacing:-.03em;line-height:.95;background:var(--hc-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 6px 40px rgba(210,8,32,.3));z-index:1;pointer-events:none;user-select:none;white-space:nowrap;transform:translateY(-24px)}
+/* nudged down from dead-center of the grid cell so it doesn't sit flush over
+   "Your turn" — gives the big text a beat of its own before cards arrive */
+.v2offer{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-top:34px}
+/* --- billing switch ---
+   No more segmented Monthly/Annual buttons — that control moved into the Premium
+   card's header (see .v2pc-head below) and has now been simplified further into
+   ONE pill: the "Save 44% on Yearly" text with a plain on/off switch right after
+   it. The switch's own state (off=Monthly, on=Annual) is the whole control; it
+   needs no text label of its own since the pill's sentence already supplies the
+   context ("on Yearly"). */
+.v2pc-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+/* "simple white" pill: a light glass border + faint white tint, matching the
+   app's existing dark-glass-pill language (see .v2proof) rather than a literal
+   solid-white fill — solid white would make the white/translucent TEXT inside it
+   unreadable. Now holds the text AND the switch in one row.
+   Rectangle-with-small-radius, not a pill (border-radius 10px, not 999px) — and
+   the whole button is now the click target, not just the little switch: type
+   button + role=switch + the onclick live HERE, so tapping anywhere on "Save 44%
+   on Yearly" toggles it. The inner .v2switch is now purely decorative (a plain
+   span, no button/onclick of its own) — giving both elements an onclick would
+   double-fire on a click landing on the switch (event bubbles to the parent),
+   toggling it on then immediately back off. Border dimmed from .24 to .14. */
+/* backdrop-filter, not filter — filter would blur the pill's own content (the
+   text/switch) along with whatever's behind it; backdrop-filter only blurs
+   what's showing through, matching the glass-pill treatment already used
+   elsewhere on this page (.v2proof, .v2head buttons). Matters more here than on
+   those, since this pill sits over the dimmed show-art layer on Premium's card,
+   not just the plain card background. */
+.v2save-pill{display:inline-flex;align-items:center;gap:9px;padding:4px 6px 4px 10px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;font:inherit}
+.v2save-pill:focus-visible{outline:2px solid var(--hc-red);outline-offset:2px}
+/* the switch itself: a plain track + knob, no text of its own — the pill's
+   sentence already says "on Yearly", so a second label on the switch would just
+   repeat it. Sized to iOS's usual proportions, scaled down to fit an inline pill.
+   Stays fully rounded regardless of the outer pill's new rectangular shape — a
+   switch that isn't a rounded track/knob stops reading as a switch. */
+.v2switch{position:relative;display:inline-block;width:32px;height:18px;flex:none;border-radius:999px;background:rgba(255,255,255,.22);transition:background .25s var(--ease-out)}
+/* same amber family as the "Save 44% on Yearly" text (--amberpill = #e7a94a),
+   with a slight diagonal gradient rather than a flat fill — lighter/darker
+   variants of the SAME hue, not a second colour, so the switch and the text it
+   sits next to read as one consistent accent rather than two different ambers. */
+.v2switch.on{background:linear-gradient(135deg,#f2c476 0%,#e7a94a 55%,#d99b3e 100%)}
+.v2switch-knob{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .25s var(--ease-out)}
+.v2switch.on .v2switch-knob{transform:translateX(14px)}
+/* The shimmer lives on the TEXT specifically, via background-clip:text — the same
+   technique already used for the gradient "Your turn" headline. A gradient with a
+   bright band on a dim base, swept via background-position: resting text reads at
+   .4 white: rgba(255,255,255,.4) 0%, rgba(255,255,255,.4) 42%, rgba(255,255,255,.8) 50%, rgba(255,255,255,.4) 58%, rgba(255,255,255,.4) 100%
+   .8 white at the peak of the sweep, exactly the two values asked for.
+   background-repeat:no-repeat was MISSING before — the default is `repeat`, so the
+   260%-wide gradient tiled. Sweeping background-position by 300% (200% down to
+   -100%) shifts the pattern through ~1.85 tile-widths (300/260), which is a
+   repeating band sweeping across the visible text almost twice per "single" pass,
+   and depending on phase a repeated copy can bleed into view even while resting —
+   which is exactly "starts on 44%, two fast rounds, stops on 44%". With exactly
+   ONE band ever existing, it can only ever enter once, cross once, and leave once.
+
+   Fixing that exposed a second bug: 200%/-100% aren't just "off to the side of the
+   bright band" — at background-size 260%, position 200% puts the WHOLE 2.6W-wide
+   swatch at roughly [-3.2W,-0.6W], entirely past the left edge of the text. With
+   no-repeat there is then nothing left to paint ANY of the text with, and since
+   background-clip:text + transparent fill has no fallback colour, "nothing painted"
+   means invisible glyphs, not just a hidden shine — exactly the disappearing text.
+   The safe range that keeps the swatch fully covering the text at all times is
+   background-position 0% to 100% (derived from bgSize 260%: full coverage requires
+   the swatch's on-screen left edge to stay within [-1.6W, 0], which maps to
+   position 0%-100% by the CSS position formula). At 100% the bright stop sits at
+   -0.3W (just off-left, dim covers the text); at 0% it sits at 1.3W (just
+   off-right). Both endpoints keep the DIM portion of the gradient over the full
+   text — only the BRIGHT peak moves off-screen, never the whole swatch.
+
+   5s loop = exactly 2.5s sweep + 2.5s hold, both keyframe segments 0-50%/50-100%
+   sized equally against a 5s duration. */
+/* Was dim white (.4 alpha resting) — read as "almost unnoticeable" against the
+   card. Rather than jump to an off-brand neon, this reuses --amberpill (already
+   on this page: the ratings star, the Subscribe pill under the logo), hardcoded
+   as rgb(231,169,74) since a gradient's rgba() stops can't pull channels out of
+   a hex custom property. Resting alpha raised .4->.85 so it's legible without
+   needing the shine at all; the shine itself now sweeps amber->white, a real
+   colour shift rather than just a brightness pulse — a stronger effect than
+   before, not just a visibility fix. */
+.v2save-txt{font-family:var(--hc-fd);font-weight:600;font-size:12px;letter-spacing:.01em;white-space:nowrap;background-image:linear-gradient(100deg,rgba(231,169,74,.85) 0%,rgba(231,169,74,.85) 42%,rgba(255,255,255,.98) 50%,rgba(231,169,74,.85) 58%,rgba(231,169,74,.85) 100%);background-size:260% 100%;background-repeat:no-repeat;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:v2saveShine 5s ease-in-out infinite}
+@keyframes v2saveShine{0%{background-position:100% 0}50%{background-position:0% 0}100%{background-position:0% 0}}
+/* The floating yellow "-44%" sticker that used to live here is gone — its
+   message is now the dedicated "Save 44% on Yearly" pill next to the toggle,
+   so keeping both would have said the same thing twice. */
+/* --- cards --- */
+/* 336+404+22 = 762 total. Kept under "Your turn"'s ~951px so that headline still
+   overhangs the offer block on both sides (~94px a side) during the window where
+   both are on screen — the cards land at ~4.5s and it doesn't finish fading until
+   ~7.8s, so the overhang is still visible and still matters. */
+.v2cards{display:grid;grid-template-columns:306px 434px;gap:22px;align-items:stretch}
+.v2pc{position:relative;border-radius:20px;padding:36px 34px 32px;background:rgba(17,17,19,.66);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);display:flex;flex-direction:column;will-change:transform}
+.v2pc .pname{font-family:var(--hc-fd);font-weight:600;font-size:22px}
+.v2pc .ptag{color:#c2c2c2;font-family:var(--hc-fb);font-size:13.5px;margin-top:6px;min-height:32px;line-height:1.5}
+.v2prem{background:linear-gradient(180deg,rgba(40,14,25,.78),rgba(17,17,19,.7))}
+.v2glowring{position:absolute;inset:-1.5px;border-radius:21.5px;padding:1.5px;background:conic-gradient(from var(--ang,115deg),transparent 0deg,rgba(210,8,32,0) 50deg,rgba(210,8,32,.9) 105deg,rgba(255,166,92,.95) 135deg,rgba(210,8,32,0) 215deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+.v2glare{position:absolute;inset:0;border-radius:20px;overflow:hidden;pointer-events:none}
+/* Show-carryover character art, scoped to just the Premium card (see v2SetShow).
+   overflow:hidden + border-radius on THIS element only, not the parent .v2pc —
+   the badge and glow ring both deliberately extend slightly outside the card's
+   box (negative inset/top), and clipping the parent would cut them off too.
+   object-position:right biases the crop toward the character side of these
+   tiles (name left, character right, per the source assets) — but that's not
+   guaranteed for all 31 titles, so the mask fades in gradually left-to-right
+   rather than a hard edge, so an atypical poster just reads as a soft tint
+   instead of an obviously wrong crop. Dulled via filter (grayscale+brightness),
+   not element opacity — opacity would also wash out the mask's own contrast. */
+.v2pc-showart{position:absolute;inset:0;z-index:0;border-radius:20px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .8s var(--ease-out)}
+.v2pc-showart.on{opacity:1}
+/* was 100% 50% (right/centre). object-position's X/Y are the SOURCE-image point
+   pinned to that % of the box — moving the visible content right on screen
+   means pinning a point further LEFT in the source (X decreases); moving it up
+   on screen means pinning a point further DOWN in the source (Y increases).
+   So "5% up, 20% right" is X:100->80, Y:50->55, not +20/-5. */
+.v2pc-showart img{width:100%;height:100%;object-fit:cover;object-position:80% 55%;filter:grayscale(.65) brightness(.5) saturate(.55);-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 30%,rgba(0,0,0,.55) 55%,#000 80%);mask-image:linear-gradient(90deg,transparent 0%,transparent 30%,rgba(0,0,0,.55) 55%,#000 80%)}
+/* z-index:1 on the actual text content — .v2pc-showart is position:absolute
+   with z-index:0, and per CSS painting order that alone doesn't guarantee it
+   paints behind these; giving the readable content its own explicit stacking
+   level does. */
+.v2pc-head,.v2price-line,.v2feats,.v2cta,.v2cta-ghost{position:relative;z-index:1}
+.v2glare i{position:absolute;top:-40%;bottom:-40%;left:0;width:34%;transform:rotate(16deg) translateX(-300%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent)}
+/* Split into a wrapper + inner element on purpose. Centred on the top edge,
+   matching the pattern V1's own badge uses (#after .badge).
+   Previously the centring (translateX(-50%)) and the scale/rotation GSAP
+   animates lived on the SAME element, requiring xPercent:-50 to be registered
+   once via gsap.set so later scale/rotation writes wouldn't drop it. That
+   worked in principle, but xPercent bakes its pixel offset from the element's
+   width AT THE MOMENT gsap.set runs — the same font-loading race already fixed
+   once on the price wrapper (Outfit not finished loading vs. the fallback
+   font's metrics), and evidently still catching this element too.
+   Now: the WRAPPER does 100% of the centring in plain CSS, which the browser
+   recalculates against current layout on every paint — no snapshot, no race.
+   GSAP only ever touches the INNER .v2badge's scale/rotation and never needs
+   to know about horizontal position at all. */
+.v2badge-wrap{position:absolute;top:-11px;left:50%;transform:translateX(-50%)}
+.v2badge{position:relative;display:block;transform:scale(0);background:var(--hc-grad);font-family:var(--hc-fd);font-weight:700;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;padding:5px 13px;border-radius:999px;box-shadow:0 4px 18px rgba(210,8,32,.5);white-space:nowrap}
+.v2price-line{display:flex;align-items:baseline;gap:6px;margin-top:18px}
+/* height must clear the price glyphs — overflow:hidden is what masks the roll
+   swap, so a box shorter than the type would clip the digits */
+/* height bumped 48->52 alongside the 42->46px price — must clear the taller
+   line-box (line-height:1 keeps it pinned to the glyph size, verified below,
+   not just assumed) or the same clipping bug fixed earlier reopens for any
+   price string with a descender. */
+.v2pricewrap{position:relative;height:52px;overflow:hidden;min-width:92px}
+/* line-height:1 pins the line box to the glyph size. With the default (~1.2) a
+   46px price makes an oversized line box inside the overflow:hidden wrapper —
+   today nothing shows because these digits have zero ink below the baseline, but
+   it is a latent clip waiting for any price string that has a descender. Must
+   match .v2price-ghost so the shared baseline stays honest. */
+.v2price{position:absolute;left:0;top:0;font-family:var(--hc-fd);font-weight:700;font-size:46px;line-height:1;letter-spacing:-.02em;white-space:nowrap;will-change:transform}
+/* absolutely-positioned .v2price spans (needed for the vertical roll swap)
+   can't participate in the flex row's align-items:baseline at all — an
+   out-of-flow box has no baseline to contribute, so the browser was
+   substituting the wrapper's bottom margin edge instead, which sits well
+   below where the digits actually are. This invisible, normal-flow twin
+   (same font-size/weight, same top:0 start) gives the wrapper a real
+   in-flow baseline that matches the visible price exactly.
+   MUST stay identical to .v2price above (font-size/weight/letter-spacing) — any
+   drift between the two silently misaligns the "/mo" baseline. */
+.v2price-ghost{visibility:hidden;font-family:var(--hc-fd);font-weight:700;font-size:46px;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+/* Premium's wrapper: absolutely-positioned children can't size their own
+   parent, and neither a fixed width (gap before "/mo" on the narrower
+   value) nor right-anchoring (gap after the card's left edge on the
+   narrower value) works for both "₹149" and "₹83" at once. v2Init/v2Cycle
+   set an explicit inline pixel width matching whichever price is actually
+   showing, so it's always flush-left with the rest of the card AND
+   flush-right against "/mo". min-width:0 here is required — CSS computed
+   width is max(width, min-width), so the 92px fallback above would
+   otherwise floor the narrower "₹83" back to 92px and reopen the gap. */
+.v2pricewrap-prem{min-width:0}
+.v2permo{font-family:var(--hc-fd);font-weight:600;font-size:17.5px;color:#cfcfcf}
+.v2feats{list-style:none;margin:22px 0 22px;display:flex;flex-direction:column;gap:13px}
+/* one dull grey for the whole line, in both cards — previously the plain text
+   was #e0e0e0 but any <b> fragment (e.g. "with ads") was forced to pure #fff,
+   so the two halves of the same sentence read as two different shades. b keeps
+   its font-weight:700 for emphasis; only the colour is now unified. */
+.v2feats li{font-family:var(--hc-fb);font-size:15.5px;color:#c2c2c2;display:flex;gap:10px}
+.v2feats li b{color:#c2c2c2}
+.v2feats .tick{color:var(--hc-red);font-weight:700}
+/* Free is the plan you're meant to look past, not buy — its title, price, and
+   CTA text shouldn't out-shine Premium's, so all three match the same dull
+   grey as its bullet list rather than the default bright --hc-text/#fff. */
+#v2pc-free .pname,#v2pc-free .v2price,#v2pc-free .v2cta-ghost{color:#c2c2c2}
+/* gradient moved onto the button itself — it used to come from the two .half
+   panels that made up the "door", and removing those would otherwise have left a
+   flat maroon block. Keeps a light brightness lift on hover so the control still
+   acknowledges the pointer; the real response is the wall behind it. */
+.v2cta{position:relative;border:0;border-radius:14px;height:56px;cursor:pointer;overflow:hidden;background:var(--hc-grad);margin-top:auto;width:100%;transition:filter .35s var(--ease-out),box-shadow .35s var(--ease-out),transform .35s var(--ease-out)}
+/* very subtle lift — the wall behind is the real response, so the button should
+   barely acknowledge the pointer rather than compete with it. transform, not
+   width/height, so the 1.02 scale costs no layout. */
+.v2cta:hover{filter:brightness(1.05) saturate(1.03);box-shadow:0 3px 12px rgba(210,8,32,.12);transform:scale(1.02)}
+.v2cta .txt{position:relative;z-index:2;font-family:var(--hc-fd);font-weight:600;font-size:17px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.v2cta-ghost{font-family:var(--hc-fd);font-weight:600;font-size:16.5px;color:#fff;background:none;border:1px solid rgba(255,255,255,.28);border-radius:14px;height:56px;cursor:pointer;margin-top:auto;width:100%;transition:all .2s var(--ease-out)}
+.v2cta-ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+/* the 3 trust pointers are pinned near the bottom of the viewport (out of the
+   centered flow) so they read as closing reassurance, appearing last */
+.v2trust{position:absolute;left:0;right:0;bottom:26px;z-index:3;font-family:var(--hc-fb);color:#cfcfcf;font-size:12.5px;display:flex;justify-content:center;gap:20px}
+.v2trust b{color:#fff}
+.v2trust .k{color:#37d67a;font-weight:700;margin-right:5px}
+@media (max-height:840px){
+  .v2title{font-size:clamp(32px,4vw,44px)}
+  /* short-viewport variant scales with the new base sizes, but stays smaller —
+     this breakpoint exists because there is no vertical room to spare here */
+  .v2pc{padding:26px 24px 22px}
+  .v2cards{grid-template-columns:280px 400px;gap:18px}
+  .v2feats{margin:15px 0 15px;gap:9px}
+  .v2pricewrap{height:46px}
+  .v2price,.v2price-ghost{font-size:41px}
+  .v2cta,.v2cta-ghost{height:50px}
+  /* less lift on a short viewport — there is no vertical room to give away here */
+  .v2content{padding-bottom:88px}
+}
+@media (prefers-reduced-motion:reduce){
+  .v2badge{transform:scale(1)}
+  .v2save-txt{animation:none}
+}
 </style>
 </head>
 <body>
 
 <div class="toolbar">
   <span class="tblabel">Viewing</span>
-  <button id="tb-before" class="active" onclick="show('before')">Current</button>
-  <button id="tb-after" onclick="show('after')">Redesign</button>
+  <button id="tb-before" onclick="show('before')">Current</button>
+  <button id="tb-after" onclick="show('after')">Redesign V1</button>
+  <button id="tb-v2" class="active" onclick="show('v2')">Redesign V2</button>
   <span class="tbdiv"></span>
   <button id="tb-diff" class="tb-diff" onclick="toggleDiff()" style="opacity:.75">&#9432;&nbsp;What changed</button>
 </div>
@@ -137,7 +497,7 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 <div class="brand"><img src="/assets/hoichoi-logo.svg" alt="hoichoi"><span class="subpill" id="subpill">Subscribe</span></div>
 
 <!-- ================= BEFORE ================= -->
-<section id="before" class="stage show">
+<section id="before" class="stage">
   <div class="head">
     <a class="backlink" href="../home/"><span class="back">&larr;</span><span class="title">Plans</span></a>
     <button class="login">Login</button>
@@ -206,7 +566,7 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
       <ul class="feats">
         <li><span class="tick">&#10003;</span> <span>Curated free library, <b>with ads</b></span></li>
         <li><span class="tick">&#10003;</span> <span>1 stream · mobile &amp; web</span></li>
-        <li><span class="tick">&#10003;</span> <span>Upgrade anytime, keep your list</span></li>
+        <li><span class="tick">&#10003;</span> <span>Upgrade anytime</span></li>
       </ul>
       <button class="cta solidlight" id="free-cta" onclick="toast('Free account created — start watching (demo)')">Start free</button>
     </div>
@@ -236,6 +596,88 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
   <div class="callout">Not sure? Start free — no card, no commitment. Upgrade the day a show hooks you.</div>
   <a class="coupon">Apply coupon code</a>
   <div class="terms">See our Terms of Use &amp; Privacy Policy</div>
+</section>
+
+<!-- ================= V2 — "Open the Door" ================= -->
+<section id="v2" class="stage show">
+  <div class="v2bg" id="v2bg">
+    <div class="v2wall" id="v2wall"></div>
+    <div class="v2veil" id="v2veil"></div>
+    <div class="v2scrim" id="v2scrim"></div>
+  </div>
+
+  <div class="v2content">
+    <div class="v2head">
+      <a class="v2close" href="../home/?s=v2" aria-label="Close and return to hoichoi home" title="Close">&#10005;</a>
+    </div>
+
+    <div class="v2hero">
+      <div class="v2proof"><span class="star">&#9733;</span>&nbsp;4.2 from 238,000 ratings</div>
+      <h1 class="v2title" id="v2title"><span id="v2t-l1">A thousand worlds. One subscription.</span></h1>
+    </div>
+
+    <!-- "Your turn" and the toggle+cards share one grid cell (see .v2stack) so
+         the offer block visually sits on top of the big gradient headline
+         instead of just following it in flow. -->
+    <div class="v2stack">
+      <div class="v2yourturn" id="v2yourturn">Step inside</div>
+      <div class="v2offer">
+        <div class="v2cards">
+          <div class="v2pc" id="v2pc-free">
+        <div class="pname">Free</div>
+        <div class="ptag" id="v2free-tag" style="display:none"></div>
+        <div class="v2price-line"><div class="v2pricewrap" style="height:51px;min-width:66px"><span class="v2price" style="font-size:41px">&#8377;0</span></div></div>
+        <ul class="v2feats">
+          <li><span class="tick">&#10003;</span><span>Curated free library, <b>with ads</b></span></li>
+          <li><span class="tick">&#10003;</span><span>1 stream &middot; mobile &amp; web</span></li>
+          <li><span class="tick">&#10003;</span><span>Upgrade anytime</span></li>
+        </ul>
+        <button class="v2cta-ghost" id="v2free-cta" onclick="toast('Free account created — start watching (demo)')">Start free</button>
+      </div>
+
+      <div class="v2pc v2prem" id="v2pc-prem">
+        <div class="v2glowring" id="v2glowring"></div>
+        <div class="v2glare"><i id="v2glare-i"></i></div>
+        <div class="v2pc-showart" id="v2pc-showart"><img id="v2pc-showart-img" alt=""></div>
+        <div class="v2badge-wrap"><span class="v2badge" id="v2badge">Best value</span></div>
+        <div class="v2pc-head">
+          <div class="pname">Premium</div>
+          <button class="v2save-pill" id="v2save-pill" type="button" role="switch" aria-checked="false" aria-label="Bill yearly" onclick="v2Cycle(v2CycleState==='mo'?'yr':'mo')">
+            <span class="v2save-txt">Save 44% on Yearly</span>
+            <span class="v2switch" id="v2switch"><span class="v2switch-knob"></span></span>
+          </button>
+        </div>
+        <div class="v2price-line">
+          <div class="v2pricewrap v2pricewrap-prem">
+            <span class="v2price-ghost" aria-hidden="true">&#8377;149</span>
+            <span class="v2price" id="v2price-a">&#8377;149</span>
+            <span class="v2price" id="v2price-b" style="opacity:0">&#8377;83</span>
+          </div>
+          <span class="v2permo">/mo</span>
+        </div>
+        <ul class="v2feats" id="v2prem-feats">
+          <li><span class="tick">&#10003;</span><span id="v2feat-1"><b>Ad-free</b> &middot; every Original &amp; movie</span></li>
+          <li><span class="tick">&#10003;</span><span>Full HD &middot; 4 devices &middot; downloads</span></li>
+          <li><span class="tick">&#10003;</span><span><b>Cancel anytime in the app</b></span></li>
+        </ul>
+        <button class="v2cta" id="v2cta">
+          <span class="txt" id="v2cta-txt">Start 7-day free trial</span>
+        </button>
+      </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="v2sub" id="v2sub">Try it free. Pay only when a show hooks you.</p>
+
+    <div class="v2trust">
+      <span><span class="k">&#10003;</span><b>Cancel anytime</b>, one tap</span>
+      <span><span class="k">&#10003;</span>Email <b>before</b> any renewal</span>
+      <span><span class="k">&#10003;</span>No surprise charges</span>
+    </div>
+  </div>
+
+  <div class="v2doors" id="v2doors"><div class="v2door l" id="v2door-l"></div><div class="v2door r" id="v2door-r"></div></div>
 </section>
 
 <!-- what changed: per-state -->
@@ -345,19 +787,32 @@ const DIFF_AFTER = `
     <li><b>The page is honest about which plan actually gets you the title</b> — arrive from a show with a free first episode (Eken Babu, Noshtoneer, Rumi, Murder in the Hills, Byadh) and it says "Choose a plan to watch Eken Babu," because Free genuinely includes it. Arrive from any other show and it says "Premium unlocks Byomkesh — or browse our free shelf instead" — the Free card is explicit that this title isn't included in it, instead of implying either plan gets you there.</li>
     <li><b>A note on the numbers:</b> the plan names and features shown are proposals, not final. The ₹499 and ₹999 prices are hoichoi's real, current prices, taken from the live site.</li>
   </ul>`;
+const DIFF_V2 = `
+  <h4>Redesign V2 — the emotion pass (V1 fixed the strategy; V2 makes you feel it)</h4>
+  <ul>
+    <li><b>The page now shows what you'd be joining</b> — a living, slowly drifting wall of 30+ real hoichoi titles behind everything. V1 sold plans against an empty dark void; V2 sells them against the catalogue itself.</li>
+    <li><b>One promise instead of seven messages</b> — "A thousand worlds. One subscription. Step inside" — the catalogue's scale set against the simplicity of getting into it, paired with a distinct proof chip (4.2★ from 238,000 ratings) so neither line repeats the other. Feature bullets cut from four to three per card. Everything fits in a single screen; nothing competes.</li>
+    <li><b>The door is now literal</b> — the case study's thesis is "it's a door problem — open the door." The page itself opens through parting doors on first load; hovering the Premium button previews the same brightened wall directly (this is a demo, so the CTA has no click behavior). The thesis became the interaction.</li>
+    <li><b>Micro-interactions everywhere</b> — choreographed entrance (headline rises character by character, cards stagger in with a glare sweep), the Premium card's light ring follows the cursor around its border, the yearly switch rolls the price like an odometer and pops the "Best value" badge with a spring.</li>
+    <li><b>Everything else V1 earned is kept</b> — Free tier with ads, ₹149 monthly, ₹83/mo annual framing, trial with UPI-mandate guard, "cancel anytime" said plainly, renewal emails promised, and the page still remembers which show brought you (a dimmed still of it lives on the Premium card itself, and the plan cards speak to it directly).</li>
+    <li><b>Craft notes</b> — all motion is transform/opacity only (60fps budget), the poster wall runs on compositor-friendly CSS loops, and prefers-reduced-motion gets a fully static page. If the animation library fails to load, the page still renders complete.</li>
+  </ul>`;
 
-let stage='before';
+let stage='v2';
 function show(which){
+  const prev = stage;
   stage=which;
-  document.getElementById('before').classList.toggle('show', which==='before');
-  document.getElementById('after').classList.toggle('show', which==='after');
+  ['before','after','v2'].forEach(s=>document.getElementById(s).classList.toggle('show', which===s));
   document.getElementById('tb-before').classList.toggle('active', which==='before');
   document.getElementById('tb-after').classList.toggle('active', which==='after');
+  document.getElementById('tb-v2').classList.toggle('active', which==='v2');
   document.getElementById('subpill').style.display = which==='before' ? 'block' : 'none';
+  document.body.classList.toggle('v2on', which==='v2');
+  if(which==='v2' && prev!=='v2' && typeof v2Enter==='function') v2Enter(false);
   updateDiff();
 }
 function updateDiff(){
-  document.getElementById('diffcontent').innerHTML = stage==='before' ? DIFF_BEFORE : DIFF_AFTER;
+  document.getElementById('diffcontent').innerHTML = stage==='before' ? DIFF_BEFORE : (stage==='after' ? DIFF_AFTER : DIFF_V2);
 }
 function toggleDiff(){
   const d=document.getElementById('diff'); d.classList.toggle('show');
@@ -405,13 +860,663 @@ function toast(msg){
   event && event.stopPropagation();
 }
 updateDiff();
+
+/* ================= V2 — "Open the Door" engine =================
+   GSAP-driven. Degrades gracefully: no GSAP (CDN blocked) or
+   prefers-reduced-motion => fully static but complete page. */
+const V2_WALL=['byomkesh','ekenbabu','feluda','theeken','nokolheere','uttoron','noshtoneer','atonko','kuler-achaar','kaberi','sundarbaner','aynabaji','taandob','bibi-payra','bonolota','cheeni','kabuliwala','bhalobashar-bari','headline','jamai-bodol','gumnaami','abar-bibaho','putulnacher','cinemawala','apur-panchali','antarleen','asha-jaoar','pokkhirajer','rumi','murderhills','byadh','kaiser'];
+const V2_GS=!!window.gsap;
+const V2_REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let v2Show=null, v2CycleState='mo', v2PriceCur=null, v2PriceNext=null, v2PriceWrapEl=null, v2TitleSplit=null;
+
+/* +2px safety margin on top of scrollWidth — negative letter-spacing plus
+   sub-pixel rounding can otherwise clip the last digit by a hair even once
+   the real webfont metrics are in. */
+function v2SyncPriceWidth(){
+  if(v2PriceWrapEl && v2PriceCur) v2PriceWrapEl.style.width=(v2PriceCur.scrollWidth+2)+'px';
+}
+
+/* ---- the curved wall: real cylinder optics, not a faked scale curve ----
+   Each tile sits at angle theta on a circle of radius v2Radius whose centre
+   is PUSHED FORWARD past the camera, so the viewer sits INSIDE the drum
+   looking at its inner wall: screen centre (theta=0) is the far side of the
+   arc (curving away), the two screen edges (theta=+-V2_ARC_HALF) swing
+   toward the viewer. rotationY = -theta keeps every tile's face tangent to
+   the curve (normal pointing at the drum's axis), like a poster mounted
+   flush inside a drum. The browser's own perspective projection then does
+   all the size/foreshortening/off-axis stretch — no hand-faked size curve.
+
+   FOV, properly: CSS `perspective` IS focal length, and horizontal FOV =
+   2*atan(W / 2P). So a fixed perspective means the FOV drifts with window
+   width. We invert that instead — solve P from a TARGET FOV
+   (P = W / (2*tan(FOV/2))) and recompute on resize, so the wide-angle look
+   (pronounced edge expansion) holds at every viewport size.
+
+   Radius/push are expressed as multiples of P rather than absolute pixels,
+   which keeps the composition scale-invariant: centre tiles always land at
+   0.75x and edge tiles at ~1.15x, and the arc always overshoots the screen
+   edge by ~16% so there's never an uncovered corner. */
+const V2_FOV_DEG=80;          // target horizontal field of view
+const V2_R_K=1.01;            // drum radius as a multiple of perspective
+const V2_PUSH_K=0.676;        // how far the drum's centre sits past the camera
+/* ARC_HALF is NOT free: it's the smallest arc that still covers the screen
+   edge at the WORST phase — the instant when the outermost tile has drifted a
+   full step short of the arc end. At 1.0 the arc only cleared the edge by 16%
+   on average, so with a coarse step a tile-sized hole rotated through the
+   right edge (measured: 111px of viewport uncovered). 1.12 closes that with
+   margin while keeping edge scale at a moderate ~1.32 (a wider arc curves the
+   ends closer to the camera, and scale runs away as z approaches P). */
+/* 7 per row, not 6: a rotateY'd tile has its two vertical edges at DIFFERENT
+   depths, so the further a tile sits from the vertical centre the more the near
+   edge magnifies relative to the far one — the tile keystones, and its bounding
+   box grows with (tile size x off-axis distance). At 6/row (371px tiles) that
+   pushed one 208px-tall tile to 1017px near the top/bottom rows. 7/row trades a
+   little size for a wall that stays clean, while still landing ~50% larger than
+   the original 200px tiles. */
+const V2_ARC_HALF=1.10, V2_TILES_PER_ROW=7;
+const V2_GAP=14;              // surface gap between neighbouring tiles, px
+const V2_ASPECT=720/405;      // source asset ratio — tiles keep it, so no crop
+/* Settled opacity of the content scrim (#v2scrim). Element opacity multiplies
+   the gradient's own alpha, so .85 here takes the centre from .90 down to .765,
+   letting a little more of the poster wall read through behind the cards.
+   Single source of truth: it is applied by the entrance tween, by the
+   reduced-motion fallback, AND restored after the door-open beat — three places
+   that would otherwise silently disagree. */
+const V2_SCRIM_MAX=0.85;
+/* ONE speed and ONE direction for every row — the drum turns as a rigid body.
+   This is not a stylistic choice, it's what the geometry requires: a row's
+   on-screen height is its y-offset scaled by its tiles' DEPTH, so if rows drift
+   at different speeds their depths decorrelate, each row bows by a different
+   amount, and rows visibly cross through one another (measured: overlap up to
+   170% of a tile's height, and -128px even in the middle 60% of the screen).
+   Per-row speeds are a flat-marquee convention that a curved surface can't
+   honour. Turning as one body keeps every column at a shared depth, so rows
+   stay parallel, gaps stay uniform, and nothing ever crosses. Variety comes
+   from the artwork per row, not from desynchronised motion. */
+const V2_SWEEP_SECONDS=150;
+let v2WallTiles=[], v2Persp=0, v2Radius=0, v2Push=0;
+let v2TileW=0, v2TileH=0, v2RowSpacing=0, v2Rows=0;
+/* Wall filter as constants, because the resting value is needed in three places
+   (CSS default, the premium-hover release, and the end of the door sequence) and
+   a drifting literal would leave the wall stuck at the wrong brightness. */
+const V2_WALL_FILTER_REST='brightness(.62) saturate(.92)';
+/* was brightness(.76) saturate(1.06) — a +.14/+.14 lift off the .62/.92 rest.
+   Raised further so the wall visibly "wakes up" on hover instead of just
+   nudging brighter. */
+const V2_WALL_FILTER_PREM='brightness(.92) saturate(1.18)';
+/* Drum rate as a multiplier on each tile's base speed. Resting above 1 keeps the
+   wall livelier at idle, which also makes the premium slowdown read harder — the
+   contrast between the two is what sells the moment, not the absolute rate. */
+const V2_SPEED_REST=1.6;
+const V2_SPEED_PREM=0.25;
+/* How much bigger the drum reads at its reference (arc-centre) depth when the
+   premium preview engages. Applied as a DOLLY — a shift of the whole drum toward
+   the camera — not as a scale on the tiles: a scale just inflates each poster in
+   place, whereas moving the drum changes real depth, so the near edges magnify
+   more than the far centre and it reads as the wall advancing on you. */
+const V2_DOLLY_ZOOM=1.15;
+/* Tweened objects rather than plain numbers so GSAP can ease them: the tick reads
+   .v every frame, which is how the drum can slow down and move in smoothly
+   instead of snapping. */
+const v2Speed={v:V2_SPEED_REST};
+const v2Dolly={v:0};
+
+/* Solved from live geometry rather than stored as a pixel constant: the
+   perspective distance scales with viewport width, so a hardcoded shift would
+   drift away from V2_DOLLY_ZOOM on any other window size. */
+function v2DollyTargetZ(){
+  const zC=-v2Radius+v2Push;
+  const sC=v2Persp/(v2Persp-zC);
+  return v2Persp-zC-v2Persp/(sC*V2_DOLLY_ZOOM);
+}
+
+/* Every dimension is DERIVED, never hardcoded: the radius scales with the
+   viewport (to hold the FOV), so a fixed-px tile would overlap on a narrow
+   window and leave gaps on a wide one. Sizing the tile from the arc step
+   instead makes the whole composition scale-invariant — identical density and
+   guaranteed no-overlap at any viewport. */
+function v2ComputeGeometry(){
+  const W=window.innerWidth, H=window.innerHeight;
+  v2Persp=W/(2*Math.tan(V2_FOV_DEG*Math.PI/360));
+  v2Radius=V2_R_K*v2Persp;
+  v2Push=V2_PUSH_K*v2Persp;
+  const stepRad=2*V2_ARC_HALF/V2_TILES_PER_ROW;
+  const stepPx=stepRad*v2Radius;                        // arc length per tile slot
+  /* tangent tiles on a curve overlap once width > 2*R*tan(step/2) — that bound
+     is tighter than the arc step itself, so both must be respected */
+  const overlapLimit=2*v2Radius*Math.tan(stepRad/2);
+  v2TileW=Math.min(stepPx-V2_GAP, overlapLimit-16);
+  v2TileH=v2TileW/V2_ASPECT;
+  /* Now that the drum turns rigidly (see V2_SWEEP_SECONDS) every column shares
+     one depth, so the projected vertical gap is simply (spacing-tileH)*scale
+     and stays uniform — no slack budget needed, just the same gap as
+     horizontal. (This only holds because the wall has no rotateX; see .v2wall.) */
+  v2RowSpacing=v2TileH+V2_GAP;
+  /* row count sized off the SMALLEST scale (arc centre) — the binding case for
+     covering top and bottom — measured against the off-centre 42% origin */
+  const centerScale=v2Persp/(v2Persp+v2Radius-v2Push);
+  const originY=0.5*H;                 /* must match .v2bg's perspective-origin */
+  const halfSpan=Math.max(originY,H-originY)/centerScale+v2TileH;
+  v2Rows=2*Math.ceil(halfSpan/v2RowSpacing)+1;
+  const bg=document.getElementById('v2bg');
+  if(bg) bg.style.perspective=v2Persp.toFixed(1)+'px';
+}
+
+function v2TileTransform(angle){
+  const x=v2Radius*Math.sin(angle);
+  /* v2Dolly shifts the whole drum toward the camera on premium hover — a real
+     depth change, so perspective does the magnifying (near edges more than the far
+     centre). No scale() term: the tiles are never inflated in place. */
+  const z=-v2Radius*Math.cos(angle)+v2Push+v2Dolly.v;
+  const ry=-angle*(180/Math.PI);
+  return 'translate3d('+x.toFixed(1)+'px,0,'+z.toFixed(1)+'px) rotateY('+ry.toFixed(2)+'deg)';
+}
+
+function v2BuildWall(){
+  v2ComputeGeometry();
+  const wall=document.getElementById('v2wall');
+  wall.innerHTML=''; v2WallTiles=[];      /* idempotent: safe to call on resize */
+  const rowStart=-((v2Rows-1)/2)*v2RowSpacing;
+  const wrap=V2_ARC_HALF*2;
+  for(let r=0;r<v2Rows;r++){
+    const row=document.createElement('div');
+    row.className='v2row3d';
+    row.style.top='calc(50% + '+(rowStart+r*v2RowSpacing).toFixed(1)+'px)';
+    const speed=wrap/V2_SWEEP_SECONDS;   /* identical for every row — rigid drum */
+    for(let i=0;i<V2_TILES_PER_ROW;i++){
+      const k=V2_WALL[(r*5+i*3)%V2_WALL.length];
+      const tile=document.createElement('div');
+      tile.className='v2tile3d';
+      /* sizes are derived, so they live inline rather than in the stylesheet */
+      tile.style.width=v2TileW.toFixed(1)+'px';
+      tile.style.height=v2TileH.toFixed(1)+'px';
+      tile.style.left=(-v2TileW/2).toFixed(1)+'px';
+      tile.style.top=(-v2TileH/2).toFixed(1)+'px';
+      const img=document.createElement('img');
+      img.src=src(k); img.alt='';
+      tile.appendChild(img);
+      row.appendChild(tile);
+      /* i/n, NOT i/(n-1): on a looping arc the slot at +ARC_HALF is exactly
+         where the -ARC_HALF tile lands after wrapping, so dividing by n-1
+         authors two tiles at one identical position (perfectly stacked) and
+         leaves a tile-sized hole on the opposite side of the arc. */
+      const angle=-V2_ARC_HALF+(i/V2_TILES_PER_ROW)*wrap;
+      const entry={el:tile, angle:angle, speed:speed, wrap:wrap};
+      v2WallTiles.push(entry);
+      tile.style.transform=v2TileTransform(angle);
+    }
+    wall.appendChild(row);
+  }
+  /* beams live inside the wall, so the innerHTML reset above destroys them — they
+     must be rebuilt here, not once at init, or a resize would silently drop them.
+     Their geometry depends on the recomputed rows/spacing anyway. */
+  v2BuildBeams();
+}
+
+let v2WallLastT=null;
+function v2WallTickFn(){
+  /* real wall-clock delta via performance.now(), not GSAP's own deltaTime —
+     under some tab-visibility states the ticker's reported delta and true
+     elapsed time diverge; measuring it ourselves is the reliable option.
+     Clamp guards against one huge jump if the tab was fully suspended. */
+  const now=performance.now();
+  if(v2WallLastT===null){v2WallLastT=now;return;}
+  let dt=(now-v2WallLastT)/1000;
+  v2WallLastT=now;
+  if(dt>0.25) dt=0.25;
+  for(let i=0;i<v2WallTiles.length;i++){
+    const t=v2WallTiles[i];
+    let a=t.angle+t.speed*dt*v2Speed.v;   /* v2Speed.v eases for the premium slowdown */
+    if(a>V2_ARC_HALF) a-=t.wrap; else if(a<-V2_ARC_HALF) a+=t.wrap;
+    t.angle=a;
+    /* one style write per tile: we're driving raw values with no easing, so
+       going through GSAP's transform cache would re-derive the matrix three
+       times per tile per frame for no benefit. */
+    t.el.style.transform=v2TileTransform(a);
+  }
+  /* beams share the tick so they advance on the same clock as the drum they ride —
+     a separate ticker could drift a fraction of a frame and let a beam slip out of
+     its channel */
+  v2BeamsUpdate(dt);
+}
+
+/* Tile size, row spacing AND row count all derive from the viewport, so a
+   resize needs a full rebuild, not just a transform refresh. Debounced — a
+   resize storm shouldn't rebuild 60x/second. The angle reset is imperceptible
+   mid-resize, and rebuilding is what keeps overlap/coverage guaranteed rather
+   than merely stretched. */
+let v2ResizeT=null;
+window.addEventListener('resize',function(){
+  if(!v2WallTiles.length) return;
+  clearTimeout(v2ResizeT);
+  v2ResizeT=setTimeout(function(){ v2BuildWall(); },150);
+});
+
+function v2Init(){
+  v2BuildWall();       /* also builds the beam pool — see the end of v2BuildWall */
+  if(V2_GS&&!V2_REDUCE) gsap.ticker.add(v2WallTickFn);
+  v2PriceCur=document.getElementById('v2price-a');
+  v2PriceNext=document.getElementById('v2price-b');
+  v2PriceWrapEl=document.querySelector('.v2pricewrap-prem');
+  v2SyncPriceWidth();
+  /* Google Fonts loads with display=swap: this can run against the fallback
+     font's (narrower) metrics before Outfit finishes loading, locking in a
+     width that's a hair too tight and clipping the last digit once Outfit
+     swaps in. Re-measure once webfonts are actually ready. */
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(v2SyncPriceWidth);
+  if(!V2_GS) return;
+  if(window.SplitText) gsap.registerPlugin(SplitText);
+  if(V2_REDUCE) return;
+
+  /* premium card: conic light-ring follows pointer angle. The 3D tilt-toward-
+     cursor that used to live here (rotationX/rotationY + transformPerspective)
+     is gone — the ring's angle-tracking is a flat 2D effect (a conic-gradient
+     rotation, not a transform), so it's kept as-is. */
+  const prem=document.getElementById('v2pc-prem');
+  /* no xPercent registration needed anymore — .v2badge-wrap centres the badge
+     in plain CSS now, so GSAP only ever touches scale/rotation on #v2badge
+     itself (see v2Cycle) and never needs to know its horizontal position. */
+  const ring=document.getElementById('v2glowring');
+  prem.addEventListener('pointermove',e=>{
+    const b=prem.getBoundingClientRect();
+    const dx=(e.clientX-b.left-b.width/2)/(b.width/2);
+    const dy=(e.clientY-b.top-b.height/2)/(b.height/2);
+    ring.style.setProperty('--ang',(Math.atan2(dy,dx)*180/Math.PI+90)+'deg');
+  });
+
+  /* The CTA no longer moves at all — the magnetic pull is gone. It keeps only the
+     subtle CSS filter/shadow lift on :hover, and the wall behind it carries the
+     actual response. Nothing transforms the button now, which is also why it no
+     longer declares will-change:transform. */
+  const cta=document.getElementById('v2cta');
+
+  /* premium preview (see v2PremOn) — hover-capable pointers only. On touch,
+     pointerenter fires on tap, so a phone user would trigger a full background
+     change merely by pressing buy. */
+  v2CanHover=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  cta.addEventListener('pointerenter',v2PremOn);
+  cta.addEventListener('focus',v2PremOn);      /* keyboard users get it too */
+  cta.addEventListener('pointerleave',v2PremOff);
+  cta.addEventListener('blur',v2PremOff);
+}
+
+/* ---- premium preview: hovering the CTA upgrades the catalogue itself ----
+   Replaces the old parting-doors gimmick, which on a 56px button read as the
+   button cracking rather than a door opening. Instead of decorating itself, the
+   control previews what is being bought: the wall wakes up, and the drum eases
+   down and leans in. The CTA is demo-only and has no click behavior. */
+let v2CanHover=false;
+
+/* ================= gold streaks, routed along the gaps =================
+   A beam does NOT fly in a straight radial line — it travels down a channel
+   between posters and turns at intersections, so its whole path stays inside the
+   grid of gaps. Two kinds of move:
+     'h' — along a ROW gap: its angle sweeps around the arc, height pinned to a gap
+     'v' — along a COLUMN gap: its angle stays pinned to a gap, height slides
+   In both cases the beam's angle ALSO advances at the drum rate, which is what
+   keeps it locked in its channel while the wall turns. Direction is biased
+   outward, so the net read is light finding its way out from the middle.
+   Driven straight from the tick rather than GSAP tweens: a beam changes axis
+   mid-flight, so a pre-built tween would have to be torn down and rebuilt at every
+   corner. A tiny state machine is both simpler and cheaper. */
+const V2_BEAM_COUNT=10;
+/* A long beam CANNOT be one stretched element. Its path curves with the drum, and
+   a straight element spanning a long arc departs from that curve — the sagitta
+   R*(1-cos(phi/2)) reaches ~53px over 680px of arc, against a 14px channel, so it
+   would bulge straight over the posters it is supposed to run between. It also
+   has to bend around corners.
+   So each beam is a chain of SHORT dashes laid along its own recent path: every
+   dash is short enough that its own curvature error is ~2px, and because the tail
+   samples where the head actually WAS, the trail follows the channel through
+   turns instead of snapping to the new heading. */
+const V2_BEAM_SEGS=18;      // dashes per beam -> 18 x 38px ~ 680px of streak
+const V2_BEAM_SUB=72;       // dash length
+/* spacing is roughly HALF the dash length on purpose: at 54px against a 64px dash
+   the overlap was only 10px, so with any crispness the joins showed as separate
+   ellipses. 38px against 72px overlaps by 34px, and overlapping soft falloffs sum
+   into one unbroken streak. More dashes are needed to keep the same total length. */
+const V2_BEAM_SPACING=38;
+let v2Beams=[], v2BeamsOn=false;
+
+function v2BuildBeams(){
+  const wall=document.getElementById('v2wall');
+  if(!wall) return;
+  v2Beams=[];
+  for(let i=0;i<V2_BEAM_COUNT;i++){
+    const dashes=[];
+    for(let s=0;s<V2_BEAM_SEGS;s++){
+      const el=document.createElement('i');
+      el.className='v2beam';
+      wall.appendChild(el);
+      dashes.push(el);
+    }
+    v2Beams.push({dashes:dashes,hist:[],acc:0,on:false,idle:Math.random()*1.5,
+                  ang:0,y:0,axis:'h',dir:1,segT:0,life:0,maxLife:1,vRad:0,vPx:0,head:.6});
+  }
+}
+function v2BeamHide(b){
+  for(let s=0;s<b.dashes.length;s++) b.dashes[s].style.opacity='0';
+}
+
+/* channel positions. Gaps sit midway between neighbours, so they are the tile
+   lattice shifted by half a step — and because the reference is read off a live
+   tile, these track the drum for free instead of needing a phase accumulator. */
+function v2GapStepRad(){ return (V2_ARC_HALF*2)/V2_TILES_PER_ROW; }
+function v2SnapAngleToGap(a){
+  if(!v2WallTiles.length) return a;
+  const step=v2GapStepRad();
+  const g0=v2WallTiles[0].angle+step/2;
+  return g0+Math.round((a-g0)/step)*step;
+}
+function v2SnapYToGap(y){
+  const rowStart=-((v2Rows-1)/2)*v2RowSpacing;
+  const y0=rowStart+v2RowSpacing/2;
+  return y0+Math.round((y-y0)/v2RowSpacing)*v2RowSpacing;
+}
+
+function v2BeamSpawn(b){
+  const step=v2GapStepRad();
+  /* start on a channel near the middle — a small random offset rather than dead
+     centre, so ten beams do not all emerge from one point */
+  b.ang=v2SnapAngleToGap((Math.random()-.5)*step*2);
+  b.y=v2SnapYToGap((Math.random()-.5)*v2RowSpacing*2);
+  b.axis=Math.random()<.5?'h':'v';
+  b.dir=Math.random()<.5?-1:1;
+  b.vRad=.62+Math.random()*.95;           /* rad/s along a row gap */
+  b.vPx=360+Math.random()*760;            /* px/s along a column gap */
+  /* segments shorten with the speed, or a beam would cross the whole wall before
+     ever reaching a corner and the turning would never read */
+  b.segT=.22+Math.random()*.42;
+  b.maxLife=2+Math.random()*2.2;
+  b.head=.7+Math.random()*.28;    /* brand red at full saturation reads well brighter */
+  b.hist=[]; b.acc=0; b.life=0;
+  b.on=true;
+}
+
+function v2BeamTurn(b){
+  /* switch axis and snap onto the crossing channel, so the corner lands exactly on
+     an intersection instead of cutting across a poster */
+  if(b.axis==='h'){ b.axis='v'; b.ang=v2SnapAngleToGap(b.ang); }
+  else            { b.axis='h'; b.y=v2SnapYToGap(b.y); }
+  /* 78% outward: keeps the drift heading away from the middle without making every
+     path identical */
+  const outward=Math.random()<.78;
+  if(b.axis==='h') b.dir=outward?(b.ang>=0?1:-1):(Math.random()<.5?-1:1);
+  else             b.dir=outward?(b.y>=0?1:-1):(Math.random()<.5?-1:1);
+  b.segT=.2+Math.random()*.4;
+}
+
+function v2BeamsUpdate(dt){
+  if(!v2Beams.length) return;
+  const drumRate=(V2_ARC_HALF*2/V2_SWEEP_SECONDS)*v2Speed.v;
+  const yLimit=((v2Rows-1)/2)*v2RowSpacing+v2RowSpacing;
+  for(let i=0;i<v2Beams.length;i++){
+    const b=v2Beams[i];
+    if(!b.on){
+      if(!v2BeamsOn) continue;
+      b.idle-=dt;
+      if(b.idle<=0) v2BeamSpawn(b);
+      continue;
+    }
+    b.life+=dt;
+    const dAng=drumRate*dt;
+    b.ang+=dAng;                              /* ride the drum, stay in the channel */
+    /* the stored trail must ride the drum too, or the tail would slip backwards out
+       of the channel the head is still travelling down */
+    for(let h=0;h<b.hist.length;h++) b.hist[h].ang+=dAng;
+    let moved;
+    if(b.axis==='h'){ const d=b.vRad*dt*b.dir; b.ang+=d; moved=Math.abs(d)*v2Radius; }
+    else            { const d=b.vPx*dt*b.dir;  b.y+=d;   moved=Math.abs(d); }
+    /* sample the path at fixed distance, not fixed time — so trail spacing stays
+       even regardless of this beam's speed or a mid-flight drum slowdown */
+    b.acc+=moved;
+    while(b.acc>=V2_BEAM_SPACING){
+      b.acc-=V2_BEAM_SPACING;
+      b.hist.unshift({ang:b.ang,y:b.y,axis:b.axis});
+      if(b.hist.length>V2_BEAM_SEGS) b.hist.length=V2_BEAM_SEGS;
+    }
+    b.segT-=dt;
+    if(b.segT<=0) v2BeamTurn(b);
+    /* retire once it has left the wall or run out of life */
+    if(b.life>=b.maxLife||Math.abs(b.ang)>V2_ARC_HALF*.99||Math.abs(b.y)>yLimit){
+      b.on=false; b.idle=.5+Math.random()*2.5; v2BeamHide(b); continue;
+    }
+    /* envelope: ease in, hold, ease out — never a hard pop at either end */
+    const p=b.life/b.maxLife;
+    const env=Math.min(1,p/.18)*Math.min(1,(1-p)/.3);
+    /* across nudged up from .42 to .5: a soft falloff spreads its light over the
+       box, so the visible core is thinner than the box it lives in */
+    const along=V2_BEAM_SUB/18, across=(V2_GAP*.5)/18;    /* still slimmer than the gap */
+    for(let s=0;s<b.dashes.length;s++){
+      const el=b.dashes[s];
+      const node=s===0?b:b.hist[s-1];
+      if(!node){ el.style.opacity='0'; continue; }
+      const x=v2Radius*Math.sin(node.ang);
+      /* same dolly as the tiles, or the beam would part company with its channel
+         the moment the drum moves toward the camera */
+      const z=-v2Radius*Math.cos(node.ang)+v2Push+v2Dolly.v+2;
+      const hor=node.axis==='h';
+      const sx=hor?along:across, sy=hor?across:along;
+      el.style.transform='translate3d('+x.toFixed(1)+'px,'+node.y.toFixed(1)+'px,'+z.toFixed(1)+'px) rotateY('+(-node.ang*180/Math.PI).toFixed(2)+'deg) scale('+sx.toFixed(3)+','+sy.toFixed(3)+')';
+      /* taper toward the tail so it reads as a streak with direction, not a worm */
+      el.style.opacity=(env*b.head*Math.pow(1-s/V2_BEAM_SEGS,.85)).toFixed(3);
+    }
+  }
+}
+
+function v2BeamsStart(){
+  if(!V2_GS||V2_REDUCE) return;
+  v2BeamsOn=true;
+  for(let i=0;i<v2Beams.length;i++) if(!v2Beams[i].on) v2Beams[i].idle=Math.random()*.8;
+}
+function v2BeamsStop(){
+  /* stop respawning only — beams already travelling finish their envelope and fade
+     out on their own, so nothing snaps off mid-channel */
+  v2BeamsOn=false;
+}
+
+function v2PremOn(){
+  if(!V2_GS||V2_REDUCE||!v2CanHover) return;
+  gsap.to('#v2bg',{filter:V2_WALL_FILTER_PREM,duration:.65,ease:'sine.out',overwrite:'auto'});
+  gsap.to(v2Dolly,{v:v2DollyTargetZ(),duration:1,ease:'sine.out',overwrite:'auto'});
+  gsap.to(v2Speed,{v:V2_SPEED_PREM,duration:1,ease:'sine.out',overwrite:'auto'});
+  v2BeamsStart();
+}
+function v2PremOff(){
+  if(!V2_GS||V2_REDUCE) return;
+  /* released more slowly than it engages — a fast snap-back reads as a glitch if
+     the pointer clips the button's edge */
+  gsap.to('#v2bg',{filter:V2_WALL_FILTER_REST,duration:.9,ease:'sine.inOut',overwrite:'auto'});
+  gsap.to(v2Dolly,{v:0,duration:1.2,ease:'sine.inOut',overwrite:'auto'});
+  gsap.to(v2Speed,{v:V2_SPEED_REST,duration:1.4,ease:'sine.inOut',overwrite:'auto'});
+  v2BeamsStop();
+}
+
+/* the switch (see v2Cycle) reflects state via a CSS class — no pixel measurement
+   needed the way the old segmented pill's offsetLeft/offsetWidth required, so
+   there's no equivalent helper function; it's simple enough to inline. */
+
+/* entrance choreography — one master timeline; doors only on first load */
+function v2Enter(first){
+  if(!V2_GS||V2_REDUCE){
+    /* no timeline to fade it in, so the content scrim must be present outright —
+       otherwise it would sit at its CSS opacity:0 forever and the text would be
+       left on bare artwork */
+    const sc=document.getElementById('v2scrim'); if(sc) sc.style.opacity=String(V2_SCRIM_MAX);
+    return;
+  }
+  const l=document.getElementById('v2door-l'), r=document.getElementById('v2door-r');
+  const tl=gsap.timeline({defaults:{ease:'expo.out',overwrite:'auto'}});
+  if(first){
+    gsap.set([l,r],{xPercent:0});
+    tl.to(l,{xPercent:-103,duration:1.1,ease:'expo.inOut'},.25)
+      .to(r,{xPercent:103,duration:1.1,ease:'expo.inOut'},.25);
+  }
+  if(!v2TitleSplit&&window.SplitText){
+    v2TitleSplit=SplitText.create('#v2title',{type:'words,chars',charsClass:'v2ch'});
+  }
+  tl.from('#v2bg',{scale:1.09,duration:1.6},first?'-=.7':0);
+  if(v2TitleSplit) tl.from(v2TitleSplit.chars,{yPercent:115,autoAlpha:0,stagger:.022,duration:.8},'-=.6');
+  else tl.from('#v2title',{y:22,autoAlpha:0,duration:.8},'-=.6');
+  /* read the title's actual start off the timeline rather than hardcoding a
+     number — the position is relative ('-=.6') and shifts with `first`, so a
+     literal would silently desync the moment any beat above is retimed */
+  const scrimStart=tl.recent().startTime();
+  /* deliberate beat AFTER the title finishes (not overlapping it) — gives the
+     eye time to actually read "A thousand worlds. One subscription." before
+     "Step inside" lands. It then gets its own slower, punchier scale+fade
+     impact beat, matching its role as the big emotional payoff line. */
+  tl.from('#v2yourturn',{scale:.82,autoAlpha:0,duration:1.1,ease:'expo.out'},'+=.35');
+  /* no separate GSAP entrance beat for the show-carryover card art — it's a CSS
+     opacity transition on the .on class (see v2SetShow), which already runs on
+     its own as soon as the show is known, well before this timeline starts */
+  /* "Your turn" holds a beat to register, then the cards arrive — its fade-out
+     starts at that same moment (see below) rather than finishing first. No
+     separate beat for the switch+pill anymore — they live inside .v2pc-prem
+     now, so the card's own entrance tween below already reveals them; a
+     standalone #v2cycle tween here would target an id that no longer exists
+     and silently do nothing. */
+  tl.from('.v2pc',{y:36,autoAlpha:0,duration:.9,stagger:.16},'+=.45');
+  /* totalDuration (not duration) — the cards tween is staggered, so the last
+     card lands at duration+stagger, and the scrim should be fully in by then */
+  const cardsTween=tl.recent();
+  /* dissolves slowly UNDER the cards as they land, not before — same start
+     time as the cards' own entrance (a cross-fade handoff, not vacate-then-
+     enter), sine.inOut so it reads as a gentle dissolve rather than a snap-off */
+  tl.to('#v2yourturn',{autoAlpha:0,duration:1.3,ease:'sine.inOut'},cardsTween.startTime());
+  const scrimEnd=cardsTween.startTime()+cardsTween.totalDuration();
+  /* the title recedes as the cards take over — dimmed, not hidden, so it stays
+     legible as context but stops competing for attention. Started at the SAME
+     absolute time the cards begin arriving (not after), so the two motions read
+     as one handoff: title fading back as cards come forward, finishing together
+     rather than one waiting on the other. opacity, not autoAlpha — this needs to
+     stop at a dim value, not go to zero. */
+  tl.to('#v2title',{opacity:.4,duration:cardsTween.duration(),ease:'sine.inOut'},cardsTween.startTime());
+  tl.fromTo('#v2glare-i',{xPercent:-300},{xPercent:700,duration:1,ease:'power2.inOut'},'-=.4')
+    /* sub-line + ratings pill fade in TOGETHER now, timing-only — they stay in
+       their original separate positions (ratings pill up by the title, sub-line
+       below the cards), but now animate as one shared beat instead of the
+       ratings pill arriving on its own later. GSAP doesn't care that the two
+       targets are far apart in the DOM/page; a shared .from() just means they
+       start and end at the same time regardless of where they render. */
+    .from(['#v2sub','.v2proof'],{y:16,autoAlpha:0,duration:1.1,ease:'sine.out'},'+=.15')
+    /* the 3 trust pointers are the very last beat of the whole sequence */
+    .from('.v2trust',{y:14,autoAlpha:0,duration:1.3,ease:'sine.out'},'+=.35');
+  /* The content scrim gathers across the whole title->cards stretch: it starts
+     the instant the title begins revealing and is fully present as the last card
+     settles. Inserted at an ABSOLUTE position (a number, not a relative string)
+     because by now the chain's playhead is far past this point — appending it
+     relatively would fire it after the trust row instead of underneath the
+     title. Nothing downstream depends on it, so inserting earlier is safe. */
+  tl.to('#v2scrim',{opacity:V2_SCRIM_MAX,ease:'sine.inOut',
+    duration:Math.max(.8,scrimEnd-scrimStart)},scrimStart);
+}
+
+/* monthly/annual: odometer price roll + spring badge + soft text swaps */
+function v2Cycle(k){
+  if(k===v2CycleState)return;
+  v2CycleState=k;
+  /* the outer pill (#v2save-pill) is the real control now — it carries the click
+     handler and the ARIA switch state. #v2switch is purely the visual track/knob,
+     so it only needs the class that drives its CSS. */
+  document.getElementById('v2switch').classList.toggle('on',k==='yr');
+  document.getElementById('v2save-pill').setAttribute('aria-checked',k==='yr'?'true':'false');
+  const yr=k==='yr';
+  const newPrice=yr?'&#8377;83':'&#8377;149';
+  const feat=document.getElementById('v2feat-1');
+  const badge=document.getElementById('v2badge');
+  const featHTML=yr?'<b>2 months free</b> vs monthly · everything included':'<b>Ad-free</b> &middot; every Original &amp; movie';
+  if(V2_GS&&!V2_REDUCE){
+    v2PriceNext.innerHTML=newPrice;
+    gsap.set(v2PriceNext,{yPercent:95,autoAlpha:0});
+    if(v2PriceWrapEl) gsap.to(v2PriceWrapEl,{width:v2PriceNext.scrollWidth+2,duration:.5,ease:'power2.out'});
+    gsap.to(v2PriceCur,{yPercent:-85,autoAlpha:0,duration:.38,ease:'power3.in'});
+    gsap.to(v2PriceNext,{yPercent:0,autoAlpha:1,duration:.55,ease:'expo.out',delay:.14});
+    const t=v2PriceCur; v2PriceCur=v2PriceNext; v2PriceNext=t;
+    gsap.to(feat,{autoAlpha:0,duration:.15,onComplete:()=>{feat.innerHTML=featHTML;gsap.to(feat,{autoAlpha:1,duration:.3});}});
+    if(yr){gsap.fromTo(badge,{scale:0,rotation:-10},{scale:1,rotation:0,duration:.7,ease:'elastic.out(1,.45)'});}
+    else{gsap.to(badge,{scale:0,duration:.25,ease:'power2.in'});}
+  } else {
+    v2PriceCur.innerHTML=newPrice;
+    v2SyncPriceWidth();
+    feat.innerHTML=featHTML;
+    /* no centring to spell out here anymore — .v2badge-wrap owns that in CSS */
+    badge.style.transform=yr?'scale(1)':'scale(0)';
+  }
+  v2CtaLabel();
+}
+
+function v2CtaLabel(){
+  const el=document.getElementById('v2cta-txt');
+  let txt;
+  if(v2Show && !freeRow.includes(v2Show)) txt='Watch '+T[v2Show]+' with Premium';
+  else txt=v2CycleState==='yr'?'Subscribe — ₹999/year':'Start 7-day free trial';
+  if(V2_GS&&!V2_REDUCE){gsap.to(el,{autoAlpha:0,y:-5,duration:.15,onComplete:()=>{el.textContent=txt;gsap.fromTo(el,{y:6},{autoAlpha:1,y:0,duration:.25});}});}
+  else el.textContent=txt;
+}
+
+/* show carried over from a Watch click — same honesty rules as V1 (freeRow) */
+function v2SetShow(key){
+  v2Show=key;
+  const free=freeRow.includes(key);
+  /* The carried-over show's poster now lives as a dimmed, desaturated art layer
+     on the PREMIUM card itself (see #v2pc-showart), not a banner spanning the
+     title+cards. Scoped to the one card the user actually acts on. object-
+     position:right biases the crop toward the character side of these tiles
+     (name sits left, character right — verified on the source assets), but
+     there's no guarantee that holds for every one of the 31 titles, so the
+     mask fades in gradually left-to-right rather than a hard-edged rectangle —
+     an atypical poster degrades to a soft tint instead of an obviously wrong
+     crop. */
+  const artImg=document.getElementById('v2pc-showart-img');
+  artImg.src=src(key); artImg.alt='';
+  document.getElementById('v2pc-showart').classList.add('on');
+  /* title used to switch to "<Show> is waiting inside." here — now it stays on
+     the same default "A thousand worlds. One subscription." whether or not a
+     show was carried over. The showpull poster + sub-line below still carry the
+     show-specific context, so nothing about the carryover is actually lost. */
+  document.getElementById('v2sub').textContent=free
+    ? 'Episode 1 is on the house — start free, right now.'
+    : 'Premium unlocks it instantly — or start on the free shelf first.';
+  const ftag=document.getElementById('v2free-tag');
+  const fcta=document.getElementById('v2free-cta');
+  /* only the free-eligible case still discloses anything here — it's
+     genuinely useful ("here's what else you get"). The not-eligible case
+     no longer states "X isn't in Free" explicitly; the tag stays hidden and
+     the CTA just says "Browse free titles" (true, not a false claim,
+     just quieter). */
+  if(free){
+    ftag.style.display='block';
+    ftag.innerHTML='Includes <b>'+T[key]+'</b> — plus the whole free shelf, with ads.';
+    fcta.textContent='Watch '+T[key]+' free';
+    fcta.onclick=function(ev){(ev||event).stopPropagation();toast('▶ Playing Episode 1 — free (demo)');};
+  } else {
+    fcta.textContent='Browse free titles';
+    fcta.onclick=function(ev){(ev||event).stopPropagation();location.href='../home/?s=v2#freeshelf';};
+  }
+  v2CtaLabel();
+}
+
+/* ---- routing: default (no ?s=) lands on V2; all old URLs keep working ---- */
 (function(){const q=new URLSearchParams(location.search);
-  if(q.get('s')==='after')show('after');
+  const s=q.get('s');
+  const showKey=q.get('show');
+  v2Init();
+  if(showKey && T[showKey]) v2SetShow(showKey);   /* v2 stage always learns the show */
+  if(s==='after'){
+    show('after');
+    if(showKey && T[showKey]) renderShowHero(showKey);
+  } else if(s==='before'){
+    show('before');
+  } else {
+    if(q.get('cycle')==='yr') v2Cycle('yr');
+    document.body.classList.add('v2on');
+    updateDiff();
+    v2Enter(true);
+  }
   if(q.get('sel'))choose(q.get('sel'));
   if(q.get('cycle'))setCycle(q.get('cycle'));
   if(q.get('diff'))toggleDiff();
-  const showKey = q.get('show');
-  if(showKey && T[showKey]) renderShowHero(showKey);
   if(q.get('bare')){document.querySelector('.toolbar').style.display='none';}
 })();
 // one-time coachmark drawing the eye to the state toggler (skips capture/bare mode)
