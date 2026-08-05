@@ -45,11 +45,6 @@ h1,h2,h3,.fd{font-family:var(--hc-fd);letter-spacing:-.011em}
 .toolbar button.active{color:#fff;background:var(--hc-grad)}
 .toolbar .tbdiv{width:1px;height:12px;background:#ffffff20;margin:0 1px}
 .toolbar .tb-diff{font-size:9.5px;color:var(--hc-muted)}
-/* one-time onboarding hint — now anchored to the toolbar's quiet bottom-left corner */
-.tbhint{position:fixed;bottom:46px;left:12px;transform:translateY(10px);z-index:91;max-width:280px;background:var(--hc-grad);color:#fff;font-family:var(--hc-fd);font-size:12px;line-height:1.5;padding:10px 15px;border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .4s var(--ease-out),transform .4s var(--ease-out)}
-.tbhint b{font-weight:700}
-.tbhint.on{opacity:1;transform:translateY(0)}
-.tbhint::after{content:"";position:absolute;bottom:-5px;left:22px;transform:rotate(45deg);width:11px;height:11px;background:var(--hc-red);border-radius:0 0 3px 0}
 .stage{display:none;min-height:100vh;padding:84px 40px 60px}
 .stage.show{display:block}
 
@@ -495,7 +490,6 @@ body.v2on{overflow:hidden}
   <span class="tbdiv"></span>
   <button id="tb-diff" class="tb-diff" onclick="toggleDiff()" style="opacity:.75">&#9432;&nbsp;What changed</button>
 </div>
-<div class="tbhint" id="tbhint"><b>&#9656;&nbsp;This is a live before/after.</b><br>Switch between the real hoichoi and my redesign — right here.</div>
 
 <div class="brand"><img src="/assets/hoichoi-logo.svg" alt="hoichoi"><span class="subpill" id="subpill">Subscribe</span></div>
 
@@ -1348,6 +1342,17 @@ function v2Enter(first){
     const sc=document.getElementById('v2scrim'); if(sc) sc.style.opacity=String(V2_SCRIM_MAX);
     return;
   }
+  /* replaying this timeline — e.g. leaving v2 for Current/V1 via the toolbar and
+     switching back without a full reload (show() calls v2Enter(false)) — must
+     start from the SAME neutral state a fresh page load has. A `.from()` tween
+     with no explicit `to` animates toward whatever the element's CURRENT value
+     already is; anything a PREVIOUS run left non-default breaks the replay
+     silently: #v2title's dim-on-cards-arrival left it at opacity:.4 forever, and
+     #v2yourturn's cross-fade-out left it at autoAlpha:0 forever, so the second
+     "Step inside" `.from()` had nothing to animate toward — invisible to
+     invisible. */
+  gsap.set('#v2title',{opacity:1});
+  gsap.set('#v2yourturn',{autoAlpha:1});
   const l=document.getElementById('v2door-l'), r=document.getElementById('v2door-r');
   const tl=gsap.timeline({defaults:{ease:'expo.out',overwrite:'auto'}});
   if(first){
@@ -1523,16 +1528,6 @@ function v2SetShow(key){
   if(q.get('cycle'))setCycle(q.get('cycle'));
   if(q.get('diff'))toggleDiff();
   if(q.get('bare')){document.querySelector('.toolbar').style.display='none';}
-})();
-// one-time coachmark drawing the eye to the state toggler (skips capture/bare mode)
-(function(){const q=new URLSearchParams(location.search);
-  if(q.get('bare'))return;
-  try{if(localStorage.getItem('hc_toggler_hint'))return;}catch(e){}
-  const hint=document.getElementById('tbhint'); if(!hint)return;
-  const dismiss=()=>{hint.classList.remove('on');try{localStorage.setItem('hc_toggler_hint','1');}catch(e){}};
-  setTimeout(()=>hint.classList.add('on'),800);
-  document.querySelectorAll('.toolbar button').forEach(b=>b.addEventListener('click',dismiss,{once:true}));
-  setTimeout(dismiss,7000);
 })();
 </script>
 </body>
